@@ -1,10 +1,8 @@
 package com.methum.shopco;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class ShopcoApplicationTests {
+class ShopcoApplicationTests extends AbstractIntegrationTest {
 
 	@Test
 	void contextLoads() {

@@ -14,7 +14,7 @@ import { Button } from "@/app/components/ui/button";
 import { Slider } from "@/app/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { PRICE_MAX, PRICE_MIN, ShopQuery, buildShopHref } from "@/lib/shopQuery";
-import { colorPalette, sizeOptions } from "@/data/variants";
+import type { FilterOptions } from "@/services/products";
 
 const categories = ["T-shirts", "Shorts", "Shirts", "Hoodie", "Jeans"];
 const styles = ["Casual", "Formal", "Party", "Gym"];
@@ -77,6 +77,8 @@ const OptionList = ({
 
 type FiltersProps = {
   query: ShopQuery;
+  /** Colours and sizes come from the database. */
+  options: FilterOptions;
   /** Called after "Apply Filter" so the mobile drawer can close. */
   onApplied?: () => void;
 };
@@ -85,7 +87,7 @@ type FiltersProps = {
  * The URL is the single source of truth: every change navigates straight away,
  * so the product list updates live without pressing "Apply Filter".
  */
-const Filters = ({ query, onApplied }: FiltersProps) => {
+const Filters = ({ query, options, onApplied }: FiltersProps) => {
   const router = useRouter();
 
   const update = (change: Partial<ShopQuery>) =>
@@ -120,7 +122,7 @@ const Filters = ({ query, onApplied }: FiltersProps) => {
       <hr className="border-t-black/10" />
       <Section id="filter-colors" title="Colors">
         <div className="grid grid-cols-5 gap-2.5">
-          {colorPalette.map((color) => {
+          {options.colors.map((color) => {
             const selected = query.colors.includes(color.name);
             return (
               <button
@@ -148,7 +150,7 @@ const Filters = ({ query, onApplied }: FiltersProps) => {
       <hr className="border-t-black/10" />
       <Section id="filter-size" title="Size">
         <div className="flex items-center flex-wrap gap-1.5">
-          {sizeOptions.map((size) => (
+          {options.sizes.map((size) => (
             <button
               key={size}
               type="button"

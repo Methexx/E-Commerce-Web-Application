@@ -3,10 +3,21 @@ import Brands from "@/app/components/homepage/Brands";
 import DressStyle from "@/app/components/homepage/DressStyle";
 import Header from "@/app/components/homepage/Hero";
 import Reviews from "@/app/components/homepage/Reviews";
-import { allProducts, newArrivalsData, topSellingData } from "@/data/products";
-import { reviewsData } from "@/data/reviews";
+import {
+  getCuratedProducts,
+  getNewArrivals,
+  getTestimonials,
+  getTopSelling,
+} from "@/services/products";
 
-export default function Home() {
+export default async function Home() {
+  const [newArrivals, topSelling, curated, testimonials] = await Promise.all([
+    getNewArrivals(),
+    getTopSelling(),
+    getCuratedProducts(),
+    getTestimonials(),
+  ]);
+
   return (
     <>
       <Header />
@@ -14,8 +25,8 @@ export default function Home() {
       <main className="my-[50px] sm:my-[72px]">
         <ProductListSec
           title="NEW ARRIVALS"
-          data={newArrivalsData}
-          pool={allProducts}
+          data={newArrivals}
+          pool={curated}
           viewAllLink="/shop?sort=newest"
         />
         <div className="max-w-frame mx-auto px-4 xl:px-0">
@@ -24,15 +35,15 @@ export default function Home() {
         <div className="mb-[50px] sm:mb-20">
           <ProductListSec
             title="top selling"
-            data={topSellingData}
-            pool={allProducts}
+            data={topSelling}
+            pool={curated}
             viewAllLink="/shop?sort=popular"
           />
         </div>
         <div className="mb-[50px] sm:mb-20">
           <DressStyle />
         </div>
-        <Reviews data={reviewsData} />
+        <Reviews data={testimonials} />
       </main>
     </>
   );

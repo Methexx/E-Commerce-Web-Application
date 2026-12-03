@@ -7,6 +7,7 @@ import InputGroup from "@/app/components/ui/input-group";
 import { cn } from "@/lib/utils";
 import { integralCF } from "@/app/fonts";
 import { formatMoney } from "@/lib/pricing";
+import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { FaArrowRight } from "react-icons/fa6";
 import { MdOutlineLocalOffer } from "react-icons/md";
@@ -15,14 +16,31 @@ import React, { useState } from "react";
 import Link from "next/link";
 
 export default function CartPage() {
-  const { items, subtotal, discount, promoCode, promoPercent, deliveryFee, total, applyPromo } =
-    useCart();
+  const {
+    items,
+    subtotal,
+    discount,
+    discountPercent,
+    discountSource,
+    deliveryFee,
+    total,
+    applyPromo,
+  } = useCart();
+  const { user, openAuth } = useAuth();
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
 
   const onApply = (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage(applyPromo(code) ? "Promo code applied." : "Invalid promo code.");
+    if (!applyPromo(code)) {
+      setMessage("Invalid promo code.");
+      return;
+    }
+    setMessage(
+      user
+        ? "Promo code applied. Offers do not stack, so you get the best one."
+        : "Promo code applied.",
+    );
   };
 
   return (
@@ -57,12 +75,26 @@ export default function CartPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="md:text-xl text-text-muted">
-                      Discount{promoCode ? ` (-${promoPercent}%)` : ""}
+                      Discount{discountPercent > 0 ? ` (-${discountPercent}%)` : ""}
                     </span>
                     <span className="md:text-xl font-bold text-discount">
                       -{formatMoney(discount)}
                     </span>
                   </div>
+                  {discountSource === "welcome" && (
+                    <p role="status" className="-mt-3 text-sm font-medium text-success">
+                      Welcome offer applied: {discountPercent}% off your order
+                    </p>
+                  )}
+                  {!user && (
+                    <button
+                      type="button"
+                      onClick={() => openAuth("register")}
+                      className="-mt-3 self-start text-sm text-black/70 underline hover:text-black"
+                    >
+                      Sign up to get 20% off your first order
+                    </button>
+                  )}
                   <div className="flex items-center justify-between">
                     <span className="md:text-xl text-text-muted">Delivery Fee</span>
                     <span className="md:text-xl font-bold">{formatMoney(deliveryFee)}</span>

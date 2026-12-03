@@ -31,13 +31,15 @@ const LoginForm = ({ onSuccess }: { onSuccess: (message: string) => void }) => {
 
     setLoading(true);
     try {
-      await login(email, password);
+      await login(email, password, remember);
       onSuccess("Welcome back!");
     } catch (error) {
-      if (error instanceof AuthError && error.field) {
+      if (error instanceof AuthError && (error.field === "email" || error.field === "password")) {
         setErrors({ [error.field]: error.message });
       } else {
-        setFormError("Something went wrong. Please try again.");
+        setFormError(
+          error instanceof AuthError ? error.message : "Something went wrong. Please try again.",
+        );
       }
       setShake((count) => count + 1);
     } finally {

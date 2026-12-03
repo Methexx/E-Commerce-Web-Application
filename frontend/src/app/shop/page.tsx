@@ -14,7 +14,8 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/app/components/ui/pagination";
-import { PAGE_SIZE, buildShopHref, parseShopQuery, queryProducts } from "@/lib/shopQuery";
+import { PAGE_SIZE, buildShopHref, parseShopQuery } from "@/lib/shopQuery";
+import { getFilterOptions, getProducts } from "@/services/products";
 
 type ShopPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -34,7 +35,10 @@ const pageWindow = (page: number, total: number): (number | null)[] => {
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const query = parseShopQuery(await searchParams);
-  const { items, page, totalItems, totalPages } = queryProducts(query);
+  const [{ items, page, totalItems, totalPages }, options] = await Promise.all([
+    getProducts(query, PAGE_SIZE),
+    getFilterOptions(),
+  ]);
   const first = totalItems === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const last = Math.min(page * PAGE_SIZE, totalItems);
   const heading = query.search
@@ -53,13 +57,13 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               <span className="font-bold text-black text-xl">Filters</span>
               <FiSliders className="text-2xl text-black/40" />
             </div>
-            <Filters key={JSON.stringify(query)} query={query} />
+            <Filters key={JSON.stringify(query)} query={query} options={options} />
           </div>
           <div className="flex flex-col w-full space-y-5">
             <div className="flex flex-col lg:flex-row lg:justify-between">
               <div className="flex items-center justify-between">
                 <h1 className="font-bold text-2xl md:text-[32px]">{heading}</h1>
-                <MobileFilters key={JSON.stringify(query)} query={query} />
+                <MobileFilters key={JSON.stringify(query)} query={query} options={options} />
               </div>
               <div className="flex flex-col sm:items-center sm:flex-row">
                 <span className="text-sm md:text-base text-black/60 mr-3">

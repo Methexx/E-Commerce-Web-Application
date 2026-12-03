@@ -24,9 +24,15 @@ const ForgotPasswordForm = () => {
       return;
     }
     setLoading(true);
-    await forgotPassword(email);
-    setLoading(false);
-    setSent(true);
+    try {
+      await forgotPassword(email);
+      setSent(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+      setShake((count) => count + 1);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -67,7 +73,7 @@ const ForgotPasswordForm = () => {
           <p className="font-bold text-lg mb-1">Check your inbox</p>
           <p className="text-sm text-black/60">
             If an account exists for <span className="text-black font-medium">{email.trim()}</span>,
-            we have sent a link to reset your password. (Demo: no email is actually sent.)
+            we have sent a link to reset your password.
           </p>
         </div>
       ) : (

@@ -1,5 +1,3 @@
-import { catalog } from "@/data/products";
-import { getColors, getSizes } from "@/data/variants";
 import { Product } from "@/app/types/product.types";
 
 export const PAGE_SIZE = 9;
@@ -82,37 +80,3 @@ export type ProductPage = {
   totalItems: number;
   totalPages: number;
 };
-
-const sorters: Record<SortValue, (a: Product, b: Product) => number> = {
-  popular: (a, b) => b.rating - a.rating || a.id - b.id,
-  newest: (a, b) => b.id - a.id,
-  price_asc: (a, b) => a.price - b.price,
-  price_desc: (a, b) => b.price - a.price,
-};
-
-/** Mock of GET /api/products until the backend is connected. */
-export function queryProducts(query: ShopQuery): ProductPage {
-  const search = query.search.toLowerCase();
-  const matches = catalog
-    .filter(
-      (p) =>
-        (!search || p.title.toLowerCase().includes(search)) &&
-        (!query.category || p.category === query.category) &&
-        (!query.style || p.style === query.style) &&
-        (!query.onSale || p.discount.percentage > 0) &&
-        p.price >= query.minPrice &&
-        p.price <= query.maxPrice &&
-        (query.colors.length === 0 || getColors(p.id).some((c) => query.colors.includes(c.name))) &&
-        (query.sizes.length === 0 || getSizes(p.id).some((s) => query.sizes.includes(s))),
-    )
-    .sort(sorters[query.sort]);
-
-  const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-  const page = Math.min(query.page, totalPages);
-  return {
-    items: matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    page,
-    totalItems: matches.length,
-    totalPages,
-  };
-}

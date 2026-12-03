@@ -1,8 +1,17 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useAuth } from "@/context/AuthContext";
 import { promoCodes } from "@/data/promoCodes";
-import { DELIVERY_FEE, MAX_QUANTITY, roundMoney } from "@/lib/pricing";
+import { DELIVERY_FEE, MAX_QUANTITY, WELCOME_PERCENT, roundMoney } from "@/lib/pricing";
 
 export type CartItem = {
   id: number;
@@ -24,6 +33,9 @@ type CartContextValue = {
   totalQuantities: number;
   promoCode: string | null;
   promoPercent: number;
+  /** The discount actually applied: the welcome offer for signed-in users or the promo code, whichever is higher. */
+  discountPercent: number;
+  discountSource: "welcome" | "promo" | null;
   subtotal: number;
   discount: number;
   deliveryFee: number;
@@ -45,6 +57,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [promoCode, setPromoCode] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const { user, ready } = useAuth();
+  const wasSignedIn = useRef(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -70,6 +84,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // Storage can be unavailable (private mode); the cart then lives in memory only.
     }
   }, [items, promoCode, hydrated]);
+
+  // Signing out starts a fresh session: forget the cart that belonged to the signed-in customer.
+  useEffect(() => {
+    if (!ready) return;
+    if (wasSignedIn.current && !user) {
+      setItems([]);
+      setPromoCode(null);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Nothing to clean up when storage is unavailable.
+      }
+    }
+    wasSignedIn.current = user !== null;
+  }, [user, ready]);
 
   const addItem = useCallback((item: CartItem) => {
     setItems((current) => {
@@ -108,13 +137,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<CartContextValue>(() => {
     const subtotal = roundMoney(items.reduce((sum, line) => sum + line.price * line.quantity, 0));
     const promoPercent = promoCode ? (promoCodes[promoCode] ?? 0) : 0;
-    const discount = roundMoney((subtotal * promoPercent) / 100);
+    const welcomePercent = user ? WELCOME_PERCENT : 0;
+    const discountPercent = Math.max(welcomePercent, promoPercent);
+    const discountSource =
+      discountPercent === 0 ? null : welcomePercent >= promoPercent ? "welcome" : "promo";
+    const discount = roundMoney((subtotal * discountPercent) / 100);
     const deliveryFee = items.length > 0 ? DELIVERY_FEE : 0;
     return {
       items,
       totalQuantities: items.reduce((sum, line) => sum + line.quantity, 0),
       promoCode,
       promoPercent,
+      discountPercent,
+      discountSource,
       subtotal,
       discount,
       deliveryFee,
@@ -124,7 +159,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeItem,
       applyPromo,
     };
-  }, [items, promoCode, addItem, setQuantity, removeItem, applyPromo]);
+  }, [items, promoCode, user, addItem, setQuantity, removeItem, applyPromo]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

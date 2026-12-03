@@ -52,10 +52,15 @@ const RegisterForm = ({ onSuccess }: { onSuccess: (message: string) => void }) =
       await register(name, email, password);
       onSuccess(`Welcome, ${name.trim().split(" ")[0]}! Your account is ready.`);
     } catch (error) {
-      if (error instanceof AuthError && error.field) {
+      if (
+        error instanceof AuthError &&
+        (error.field === "email" || error.field === "password" || error.field === "name")
+      ) {
         setErrors({ [error.field]: error.message });
       } else {
-        setFormError("Something went wrong. Please try again.");
+        setFormError(
+          error instanceof AuthError ? error.message : "Something went wrong. Please try again.",
+        );
       }
       setShake((count) => count + 1);
     } finally {
