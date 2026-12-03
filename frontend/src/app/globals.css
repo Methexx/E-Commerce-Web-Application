@@ -7,10 +7,25 @@
   --color-text-muted: #666666;
   --color-discount: #ff3333;
   --color-rating: #ffc633;
+  --font-body: "Satoshi", Arial, Helvetica, sans-serif;
+  --font-heading: "Integral CF", Arial, Helvetica, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 20px;
+  --radius-full: 9999px;
+  --container-width: 1240px;
 }
 
 body {
   background: var(--color-background);
   color: var(--color-foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
 }

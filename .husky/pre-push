@@ -1,0 +1,7 @@
+set -e
+(cd frontend && npm run lint && npm run format:check && npm run typecheck && npm run build)
+if [ -d backend ]; then
+  (cd backend && ./mvnw -q -DskipTests compile)
+else
+  echo "Backend compilation skipped: backend has not been initialized yet."
+fi

@@ -1,0 +1,10 @@
+{
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3"
+  },
+  "private": true,
+  "scripts": {
+    "prepare": "husky"
+  }
+}

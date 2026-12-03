@@ -1,7 +1,7 @@
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white text-black">
-      <div className="bg-black px-4 py-2 text-center text-sm text-white">
+    <main className="min-h-screen bg-[var(--color-background)] text-[var(--color-foreground)]">
+      <div className="bg-[var(--color-foreground)] px-4 py-2 text-center text-sm text-[var(--color-background)]">
         Sign up and get 20% off your first order.
       </div>
       <header className="mx-auto flex w-full max-w-7xl items-center px-6 py-6 md:px-10">

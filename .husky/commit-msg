@@ -1,0 +1,8 @@
+if ! head -n1 "$1" | grep -qE '^(feat|fix|chore|docs|style|refactor|test|build|ci|perf)(\([a-z0-9-]+\))?: .+'; then
+  echo "Use Conventional Commits, for example: feat(cart): add promo code"
+  exit 1
+fi
+if grep -qi 'co-authored-by' "$1"; then
+  echo "Co-author tags are not allowed"
+  exit 1
+fi
