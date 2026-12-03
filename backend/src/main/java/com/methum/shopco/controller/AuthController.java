@@ -12,6 +12,7 @@ import com.methum.shopco.dto.auth.UpdateProfileRequest;
 import com.methum.shopco.dto.auth.UserResponse;
 import com.methum.shopco.service.AuthService;
 import com.methum.shopco.service.AuthService.AuthResult;
+import com.methum.shopco.service.CartService;
 import com.methum.shopco.service.PasswordResetService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -23,6 +24,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,21 +40,29 @@ public class AuthController {
     private final AuthService authService;
     private final PasswordResetService passwordResetService;
     private final AuthProperties properties;
+    private final CartService cartService;
+    private final CartController cartController;
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
-        return signedIn(HttpStatus.CREATED, authService.register(request));
+    public ResponseEntity<UserResponse> register(
+            @Valid @RequestBody RegisterRequest request,
+            @CookieValue(name = CartController.CART_COOKIE, required = false) String guestCart) {
+        return signedIn(HttpStatus.CREATED, authService.register(request), guestCart);
     }
 
     @PostMapping("/login")
     public ResponseEntity<UserResponse> login(
-            @Valid @RequestBody LoginRequest request, HttpServletRequest http) {
-        return signedIn(HttpStatus.OK, authService.login(request, http.getRemoteAddr()));
+            @Valid @RequestBody LoginRequest request,
+            HttpServletRequest http,
+            @CookieValue(name = CartController.CART_COOKIE, required = false) String guestCart) {
+        return signedIn(HttpStatus.OK, authService.login(request, http.getRemoteAddr()), guestCart);
     }
 
     @PostMapping("/google")
-    public ResponseEntity<UserResponse> google(@Valid @RequestBody GoogleLoginRequest request) {
-        return signedIn(HttpStatus.OK, authService.loginWithGoogle(request));
+    public ResponseEntity<UserResponse> google(
+            @Valid @RequestBody GoogleLoginRequest request,
+            @CookieValue(name = CartController.CART_COOKIE, required = false) String guestCart) {
+        return signedIn(HttpStatus.OK, authService.loginWithGoogle(request), guestCart);
     }
 
     @GetMapping("/me")
@@ -77,6 +87,8 @@ public class AuthController {
     public ResponseEntity<MessageResponse> logout() {
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO).toString())
+                // Forget the cart cookie too, so the next visit starts with an empty cart.
+                .header(HttpHeaders.SET_COOKIE, cartController.cartCookie("", Duration.ZERO).toString())
                 .body(new MessageResponse("Signed out."));
     }
 
@@ -92,10 +104,17 @@ public class AuthController {
         return new MessageResponse("Your password has been updated. You can now log in.");
     }
 
-    private ResponseEntity<UserResponse> signedIn(HttpStatus status, AuthResult result) {
-        return ResponseEntity.status(status)
-                .header(HttpHeaders.SET_COOKIE, cookie(result.token(), result.ttl()).toString())
-                .body(UserResponse.from(result.user()));
+    private ResponseEntity<UserResponse> signedIn(HttpStatus status, AuthResult result, String guestCartId) {
+        // The guest cart (if any) is merged into the customer's own cart.
+        String cartId = cartService.attachToUser(result.user().getId(), guestCartId);
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(status)
+                .header(HttpHeaders.SET_COOKIE, cookie(result.token(), result.ttl()).toString());
+        if (cartId != null) {
+            builder.header(
+                    HttpHeaders.SET_COOKIE,
+                    cartController.cartCookie(cartId, Duration.ofDays(30)).toString());
+        }
+        return builder.body(UserResponse.from(result.user()));
     }
 
     private ResponseCookie cookie(String value, Duration maxAge) {

@@ -30,6 +30,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -47,6 +48,11 @@ public class SecurityConfig {
 
     private static final int MIN_SECRET_BYTES = 32;
 
+    /** Only these need a signed-in user; everything else treats a bad cookie as a guest. */
+    private static final String[] PROTECTED_PATHS = {
+        "/api/auth/me", "/api/auth/change-password", "/api/orders/**", "/api/wishlist/**"
+    };
+
     private final AuthProperties authProperties;
 
     @Value("${app.cors.origin}")
@@ -58,7 +64,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/me", "/api/auth/change-password")
+                .authorizeHttpRequests(auth -> auth.requestMatchers(PROTECTED_PATHS)
                         .authenticated()
                         .requestMatchers(HttpMethod.OPTIONS, "/**")
                         .permitAll()
@@ -83,11 +89,14 @@ public class SecurityConfig {
      */
     @Bean
     BearerTokenResolver cookieTokenResolver() {
+        AntPathMatcher matcher = new AntPathMatcher();
         return request -> {
             String path = request.getRequestURI();
-            if (path.startsWith("/api/auth/")
-                    && !path.equals("/api/auth/me")
-                    && !path.equals("/api/auth/change-password")) {
+            boolean needsLogin = false;
+            for (String pattern : PROTECTED_PATHS) {
+                if (matcher.match(pattern, path)) needsLogin = true;
+            }
+            if (!needsLogin) {
                 return null;
             }
             Cookie[] cookies = request.getCookies();
