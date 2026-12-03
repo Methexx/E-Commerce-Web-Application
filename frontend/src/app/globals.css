@@ -10,8 +10,8 @@
   --breakpoint-xs: 375px;
   --container-frame: 77.5rem;
 
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
+  --color-background: #ffffff;
+  --color-foreground: #000000;
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
   --color-popover: hsl(var(--popover));
@@ -30,6 +30,16 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
 
+  --color-surface: #f2f0f1;
+  --color-surface-light: #f0f0f0;
+  --color-surface-warm: #f0eeed;
+  --color-text-muted: #00000066;
+  --color-discount: #ff3333;
+  --color-discount-background: #ff33331a;
+  --color-rating: #ffc633;
+  --color-success: #01ab31;
+
+  --radius-full: 9999px;
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
