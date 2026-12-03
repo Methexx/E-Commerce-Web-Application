@@ -82,10 +82,12 @@ export default function CartPage() {
                       type="text"
                       name="code"
                       value={code}
-                      onChange={(e) => setCode(e.target.value)}
+                      onChange={(e) => setCode(e.target.value.toUpperCase())}
                       aria-label="Promo code"
                       placeholder="Add promo code"
-                      className="bg-transparent placeholder:text-black/40"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      className="bg-transparent uppercase placeholder:normal-case placeholder:text-black/40"
                     />
                   </InputGroup>
                   <Button
