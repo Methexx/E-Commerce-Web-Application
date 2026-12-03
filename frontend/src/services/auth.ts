@@ -6,7 +6,7 @@ import { AuthError, apiFetch } from "./api";
 
 export { AuthError };
 
-export type AuthProvider = "password" | "google" | "facebook" | "apple";
+export type AuthProvider = "password" | "google";
 
 export type User = {
   id: string;
@@ -16,7 +16,13 @@ export type User = {
 };
 
 export const register = (input: { name: string; email: string; password: string }) =>
-  apiFetch<User>("/auth/register", { method: "POST", body: input });
+  apiFetch<{ message: string }>("/auth/register", { method: "POST", body: input });
+
+export const verifyEmail = (email: string, code: string) =>
+  apiFetch<User>("/auth/verify-email", { method: "POST", body: { email, code } });
+
+export const resendVerification = (email: string) =>
+  apiFetch<{ message: string }>("/auth/resend-verification", { method: "POST", body: { email } });
 
 export const login = (input: { email: string; password: string; remember: boolean }) =>
   apiFetch<User>("/auth/login", { method: "POST", body: input });

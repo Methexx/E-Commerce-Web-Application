@@ -26,7 +26,10 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
-/** Centred card on larger screens, bottom sheet on phones. */
+/**
+ * Centred card on larger screens, bottom sheet on phones. The card clips to its rounded corners and an
+ * inner area scrolls, so the scrollbar never squares off the corners.
+ */
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
@@ -36,18 +39,20 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed z-50 bg-white shadow-lg outline-none overflow-y-auto",
-        "inset-x-0 bottom-0 max-h-[92vh] rounded-t-[20px] p-6",
+        "fixed z-50 flex flex-col bg-white shadow-lg outline-none overflow-hidden",
+        "inset-x-0 bottom-0 max-h-[92vh] rounded-t-[20px]",
         "data-[state=open]:animate-in data-[state=closed]:animate-out",
         "data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
-        "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-[480px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[20px] sm:p-8",
+        "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-[480px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[20px]",
         "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:slide-out-to-bottom-0",
         "sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:fade-out-0",
         className,
       )}
       {...props}
     >
-      {children}
+      <div data-lenis-prevent className="dialog-scroll min-h-0 flex-1 overflow-y-auto p-6 sm:p-8">
+        {children}
+      </div>
       <DialogPrimitive.Close
         aria-label="Close"
         className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-black/60 transition-colors hover:bg-surface-light hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-black/30"

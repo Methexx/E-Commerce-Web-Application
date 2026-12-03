@@ -17,6 +17,8 @@ type AuthContextValue = {
   closeAuth: () => void;
   login: (email: string, password: string, remember: boolean) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  verifyEmail: (email: string, code: string) => Promise<void>;
+  resendVerification: (email: string) => Promise<void>;
   googleLogin: (credential: string) => Promise<void>;
   forgotPassword: (email: string) => Promise<void>;
   resetPassword: (token: string, password: string) => Promise<void>;
@@ -61,8 +63,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       closeAuth: () => setOpen(false),
       login: async (email, password, remember) =>
         setUser(await authService.login({ email, password, remember })),
-      register: async (name, email, password) =>
-        setUser(await authService.register({ name, email, password })),
+      register: async (name, email, password) => {
+        await authService.register({ name, email, password });
+      },
+      verifyEmail: async (email, code) => setUser(await authService.verifyEmail(email, code)),
+      resendVerification: async (email) => {
+        await authService.resendVerification(email);
+      },
       googleLogin: async (credential) => setUser(await authService.googleLogin(credential)),
       forgotPassword: async (email) => {
         await authService.forgotPassword(email);

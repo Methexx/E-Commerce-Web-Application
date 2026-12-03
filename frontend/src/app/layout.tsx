@@ -7,6 +7,7 @@ import AuthModal from "@/app/components/auth/AuthModal";
 import TopBanner from "@/app/components/layout/Banner/TopBanner";
 import TopNavbar from "@/app/components/layout/Navbar/TopNavbar";
 import Footer from "@/app/components/layout/Footer";
+import SmoothScroll from "@/app/components/layout/SmoothScroll";
 
 export const metadata: Metadata = {
   title: "SHOP.CO",
@@ -21,15 +22,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={satoshi.className}>
-        <AuthProvider>
-          <CartProvider>
-            <TopBanner />
-            <TopNavbar />
-            {children}
-            <Footer />
-          </CartProvider>
-          <AuthModal />
-        </AuthProvider>
+        <SmoothScroll>
+          <AuthProvider>
+            <CartProvider>
+              <TopBanner />
+              <TopNavbar />
+              {children}
+              <Footer />
+            </CartProvider>
+            <AuthModal />
+          </AuthProvider>
+        </SmoothScroll>
       </body>
     </html>
   );

@@ -23,7 +23,7 @@ const MobileFilters = ({ query, options }: { query: ShopQuery; options: FilterOp
         <button
           type="button"
           aria-label="Open filters"
-          className="h-8 w-8 rounded-full bg-surface-light text-black p-1 md:hidden"
+          className="h-10 w-10 shrink-0 rounded-full bg-surface-light text-black p-1 lg:hidden"
         >
           <FiSliders className="text-base mx-auto" />
         </button>

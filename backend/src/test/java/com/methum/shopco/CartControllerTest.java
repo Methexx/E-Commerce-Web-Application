@@ -3,6 +3,9 @@ package com.methum.shopco;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -15,6 +18,7 @@ import com.methum.shopco.repository.CartRepository;
 import com.methum.shopco.repository.NewsletterSubscriberRepository;
 import com.methum.shopco.repository.PasswordResetTokenRepository;
 import com.methum.shopco.repository.UserRepository;
+import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,12 +54,17 @@ class CartControllerTest extends AbstractIntegrationTest {
         return mvc.perform(request).andExpect(status().isOk()).andReturn();
     }
 
+    /** Registers, then confirms the emailed code; confirming signs in and brings the guest cart along. */
     private Cookie registerAndGetCookie(Cookie guestCart, String email) throws Exception {
-        var request = post("/api/auth/register")
+        mvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Ada Lovelace\",\"email\":\"" + email + "\",\"password\":\"Strong123\"}"))
+                .andExpect(status().isCreated());
+        var verify = post("/api/auth/verify-email")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Ada Lovelace\",\"email\":\"" + email + "\",\"password\":\"Strong123\"}");
-        if (guestCart != null) request.cookie(guestCart);
-        return mvc.perform(request).andExpect(status().isCreated()).andReturn().getResponse().getCookie("shopco_token");
+                .content("{\"email\":\"" + email + "\",\"code\":\"" + lastVerificationCode() + "\"}");
+        if (guestCart != null) verify.cookie(guestCart);
+        return mvc.perform(verify).andExpect(status().isOk()).andReturn().getResponse().getCookie("shopco_token");
     }
 
     @Test
@@ -208,11 +217,13 @@ class CartControllerTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"fan@example.com\"}"))
                 .andExpect(status().isCreated());
+        assertThat(lastEmail()).contains("You're subscribed", "SAVE20", "/shop");
         mvc.perform(post("/api/newsletter")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"FAN@example.com\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errors.email").exists());
+        verify(mailSender, times(1)).send(any(MimeMessage.class)); // no second welcome email
         mvc.perform(post("/api/newsletter")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"no-at-sign.com\"}"))

@@ -9,7 +9,7 @@ const CartBtn = () => {
   const { totalQuantities } = useCart();
 
   return (
-    <Link href="/cart" className="relative mr-[14px] p-1" aria-label="Shopping cart">
+    <Link href="/cart" className="tap-target relative mr-[14px] p-1" aria-label="Shopping cart">
       <Image
         priority
         src="/icons/cart.svg"

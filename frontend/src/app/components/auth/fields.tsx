@@ -77,16 +77,17 @@ export const PasswordField = ({
           placeholder={placeholder}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={cn(inputClass, "pr-12")}
+          className={cn(inputClass, "pr-12 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden")}
           onChange={(e) => onValueChange(e.target.value)}
         />
         <button
           type="button"
           aria-label={visible ? "Hide password" : "Show password"}
+          aria-controls={id}
           onClick={() => setVisible((shown) => !shown)}
           className="absolute right-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-black/50 hover:text-black"
         >
-          {visible ? <FiEyeOff /> : <FiEye />}
+          {visible ? <FiEye aria-hidden="true" /> : <FiEyeOff aria-hidden="true" />}
         </button>
       </div>
       {error && (
@@ -153,15 +154,17 @@ export const FormShell = ({ shake, onSubmit, children }: FormShellProps) => (
 
 export const SubmitButton = ({
   loading,
+  disabled = false,
   children,
 }: {
   loading: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
 }) => (
   <button
     type="submit"
-    disabled={loading}
-    className="w-full h-[52px] rounded-full bg-black text-white font-medium transition-all hover:bg-black/80 disabled:opacity-70 flex items-center justify-center gap-2"
+    disabled={loading || disabled}
+    className="w-full h-[52px] rounded-full bg-black text-white font-medium transition-all enabled:hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-70 flex items-center justify-center gap-2"
   >
     {loading && (
       <span

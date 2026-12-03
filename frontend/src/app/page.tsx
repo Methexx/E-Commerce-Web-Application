@@ -20,8 +20,11 @@ export default async function Home() {
 
   return (
     <>
-      <Header />
-      <Brands />
+      {/* On desktop the hero and the brand bar share the first screen (see .hero-screen in globals.css). */}
+      <div className="hero-screen">
+        <Header />
+        <Brands />
+      </div>
       <main className="my-[50px] sm:my-[72px]">
         <ProductListSec
           title="NEW ARRIVALS"

@@ -22,6 +22,7 @@ public class AuthProperties {
     private Duration resetTokenTtl = Duration.ofMinutes(30);
     private String frontendUrl = "http://localhost:3000";
     private String mailMode = "log";
+    private String mailFrom = "";
     private int maxFailedLogins = 5;
     private Duration lockoutWindow = Duration.ofMinutes(15);
 }

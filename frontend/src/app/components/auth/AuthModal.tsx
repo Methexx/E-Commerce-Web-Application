@@ -145,7 +145,7 @@ const AuthModal = () => {
     return () => window.clearTimeout(timer);
   }, [welcome, closeAuth]);
 
-  const current = user && view !== "profile" ? "profile" : view;
+  const current = user && view !== "profile" && view !== "forgot" ? "profile" : view;
   const showTabs = current === "login" || current === "register";
 
   return (
