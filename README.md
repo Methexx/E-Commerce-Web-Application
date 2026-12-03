@@ -28,6 +28,9 @@ Open http://localhost:8080/api/status to check the backend.
 ## Current status
 
 - Next.js App Router, TypeScript, Tailwind CSS, and ESLint are configured.
-- The home route contains an initial branded layout. The full Figma screens and interactions are still to be built.
+- Home, shop, product details and cart screens use demonstration product data.
+- Cart contents are saved in the browser. SAVE20 applies a demo discount; totals and stock limits are calculated locally.
+- Newsletter submissions and reviews are demonstrations and are not saved to a server.
+- Product images are temporary mappings. Satoshi and Integral CF font files have not yet been added; system fallback fonts are used.
 - Spring Boot and the Maven wrapper are initialized with a basic status endpoint.
 - No database configuration or credentials have been added.
