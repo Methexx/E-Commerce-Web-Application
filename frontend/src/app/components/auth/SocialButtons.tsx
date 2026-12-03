@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { FaApple, FaFacebook } from "react-icons/fa6";
 import { useAuth } from "@/context/AuthContext";
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
@@ -45,11 +44,6 @@ type SocialButtonsProps = {
   onSuccess: (message: string) => void;
 };
 
-const comingSoon = [
-  { id: "facebook", label: "Facebook", icon: <FaFacebook className="text-xl text-[#1877F2]" /> },
-  { id: "apple", label: "Apple", icon: <FaApple className="text-xl" /> },
-];
-
 const SocialButtons = ({ onSuccess }: SocialButtonsProps) => {
   const { googleLogin } = useAuth();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -63,6 +57,7 @@ const SocialButtons = ({ onSuccess }: SocialButtonsProps) => {
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return;
     let cancelled = false;
+    let renderCheck: number | undefined;
     loadGoogleScript()
       .then(() => {
         const container = containerRef.current;
@@ -88,10 +83,19 @@ const SocialButtons = ({ onSuccess }: SocialButtonsProps) => {
           logo_alignment: "center",
           width: Math.min(Math.round(container.offsetWidth) || 384, 400),
         });
+        // Google draws its button in an iframe; none after a few seconds means the origin or client ID is wrong.
+        renderCheck = window.setTimeout(() => {
+          if (!cancelled && !container.querySelector("iframe")) {
+            setError(
+              "Google sign-in could not start. Open the site at http://localhost:3000 and try again.",
+            );
+          }
+        }, 4000);
       })
       .catch((e: Error) => !cancelled && setError(e.message));
     return () => {
       cancelled = true;
+      window.clearTimeout(renderCheck);
     };
   }, []);
 
@@ -119,24 +123,6 @@ const SocialButtons = ({ onSuccess }: SocialButtonsProps) => {
           {error}
         </p>
       )}
-
-      <div className="grid grid-cols-2 gap-3 mt-3">
-        {comingSoon.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            disabled
-            aria-label={`${item.label} sign-in is coming soon`}
-            className="relative flex h-12 items-center justify-center gap-2 rounded-full border border-black/10 text-sm font-medium opacity-60"
-          >
-            {item.icon}
-            {item.label}
-            <span className="absolute -top-2 right-3 rounded-full bg-black px-2 py-0.5 text-[10px] text-white">
-              Soon
-            </span>
-          </button>
-        ))}
-      </div>
     </div>
   );
 };
