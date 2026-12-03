@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import React, { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { subscribe } from "@/services/newsletter";
 
 type Status = "idle" | "error" | "subscribed";
 
@@ -24,23 +25,32 @@ const NewsLetterSection = () => {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [shake, setShake] = useState(0);
+  const [sending, setSending] = useState(false);
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const fail = (message: string) => {
+    setError(message);
+    setStatus("error");
+    setShake((count) => count + 1);
+  };
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (status === "subscribed") return;
+    if (status === "subscribed" || sending) return;
 
     const problem = validate(email.trim());
-    if (problem) {
-      setError(problem);
-      setStatus("error");
-      setShake((count) => count + 1);
-      return;
-    }
+    if (problem) return fail(problem);
 
-    // Replaced by POST /api/newsletter when the backend is connected.
     setError("");
-    setStatus("subscribed");
-    setTyped("");
+    setSending(true);
+    try {
+      await subscribe(email.trim());
+      setStatus("subscribed");
+      setTyped("");
+    } catch (err) {
+      fail(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   const subscribed = status === "subscribed";
@@ -92,6 +102,8 @@ const NewsLetterSection = () => {
           </motion.label>
           <motion.button
             type="submit"
+            disabled={sending}
+            aria-busy={sending}
             whileTap={{ scale: 0.97 }}
             animate={{
               backgroundColor: subscribed ? "var(--color-success)" : "var(--color-background)",
@@ -132,6 +144,8 @@ const NewsLetterSection = () => {
                     </svg>
                     Subscribed
                   </>
+                ) : sending ? (
+                  "Subscribing…"
                 ) : (
                   "Subscribe to Newsletter"
                 )}
@@ -159,7 +173,7 @@ const NewsLetterSection = () => {
                   exit={{ opacity: 0 }}
                   className="text-white text-sm mt-3 text-center"
                 >
-                  Thanks! You&apos;re subscribed to our latest offers.
+                  Thanks! Check your inbox for a welcome email.
                 </motion.p>
               )}
             </AnimatePresence>
