@@ -33,4 +33,5 @@ Open http://localhost:8080/api/status to check the backend.
 - Newsletter submissions and reviews are demonstrations and are not saved to a server.
 - Product images are temporary mappings. Satoshi and Integral CF font files have not yet been added; system fallback fonts are used.
 - Spring Boot and the Maven wrapper are initialized with a basic status endpoint.
+- Sign in / register / forgot password and Google, Facebook and Apple buttons open from the profile icon. This is a frontend demo: accounts are stored only in the browser, and the social sign-in is simulated. `frontend/src/services/auth.ts` is the single file to replace with `/api/auth/*` calls when the backend is connected.
 - No database configuration or credentials have been added.
