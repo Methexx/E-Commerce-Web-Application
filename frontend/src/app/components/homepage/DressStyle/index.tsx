@@ -30,12 +30,12 @@ const DressStyle = () => {
           <DressStyleCard
             title="Casual"
             url="/shop?style=Casual"
-            className="md:max-w-[260px] lg:max-w-[360px] xl:max-w-[407px] h-[190px] bg-[url('/images/dress-style-1.png')]"
+            className="sm:grow-[407] h-[190px] bg-[url('/images/dress-style-1.png')]"
           />
           <DressStyleCard
             title="Formal"
             url="/shop?style=Formal"
-            className="md:max-w-[684px] h-[190px] bg-[url('/images/dress-style-2.png')]"
+            className="sm:grow-[684] h-[190px] bg-[url('/images/dress-style-2.png')]"
           />
         </motion.div>
         <motion.div
@@ -48,12 +48,12 @@ const DressStyle = () => {
           <DressStyleCard
             title="Party"
             url="/shop?style=Party"
-            className="md:max-w-[684px] h-[190px] bg-[url('/images/dress-style-3.png')]"
+            className="sm:grow-[684] h-[190px] bg-[url('/images/dress-style-3.png')]"
           />
           <DressStyleCard
             title="Gym"
             url="/shop?style=Gym"
-            className="md:max-w-[260px] lg:max-w-[360px] xl:max-w-[407px] h-[190px] bg-[url('/images/dress-style-4.png')]"
+            className="sm:grow-[407] h-[190px] bg-[url('/images/dress-style-4.png')]"
           />
         </motion.div>
       </section>

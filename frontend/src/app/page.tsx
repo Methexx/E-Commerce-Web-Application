@@ -3,7 +3,7 @@ import Brands from "@/app/components/homepage/Brands";
 import DressStyle from "@/app/components/homepage/DressStyle";
 import Header from "@/app/components/homepage/Hero";
 import Reviews from "@/app/components/homepage/Reviews";
-import { newArrivalsData, topSellingData } from "@/data/products";
+import { allProducts, newArrivalsData, topSellingData } from "@/data/products";
 import { reviewsData } from "@/data/reviews";
 
 export default function Home() {
@@ -15,6 +15,7 @@ export default function Home() {
         <ProductListSec
           title="NEW ARRIVALS"
           data={newArrivalsData}
+          pool={allProducts}
           viewAllLink="/shop?sort=newest"
         />
         <div className="max-w-frame mx-auto px-4 xl:px-0">
@@ -24,6 +25,7 @@ export default function Home() {
           <ProductListSec
             title="top selling"
             data={topSellingData}
+            pool={allProducts}
             viewAllLink="/shop?sort=popular"
           />
         </div>

@@ -1,21 +1,45 @@
 "use client";
 
-import { Button } from "@/app/components/ui/button";
-import InputGroup from "@/app/components/ui/input-group";
 import { cn } from "@/lib/utils";
 import { integralCF } from "@/app/fonts";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import React, { useState } from "react";
 
+type Status = "idle" | "error" | "subscribed";
+
+const validate = (email: string): string | null => {
+  if (!email) return "Please fill in your email address first.";
+  if (!email.includes("@") || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return "Please enter a valid email address that includes @, like name@example.com.";
+  return null;
+};
+
 const NewsLetterSection = () => {
-  const [message, setMessage] = useState("");
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState("");
+  const [shake, setShake] = useState(0);
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (status === "subscribed") return;
+
+    const problem = validate(email.trim());
+    if (problem) {
+      setError(problem);
+      setStatus("error");
+      setShake((count) => count + 1);
+      return;
+    }
+
     // Replaced by POST /api/newsletter when the backend is connected.
-    setMessage("Thanks for subscribing!");
-    e.currentTarget.reset();
+    setError("");
+    setStatus("subscribed");
+    setEmail("");
   };
+
+  const subscribed = status === "subscribed";
 
   return (
     <div className="relative grid grid-cols-1 md:grid-cols-2 py-9 md:py-11 px-6 md:px-16 max-w-frame mx-auto bg-black rounded-[20px]">
@@ -28,39 +52,112 @@ const NewsLetterSection = () => {
         STAY UP TO DATE ABOUT OUR LATEST OFFERS
       </p>
       <div className="flex items-center">
-        <form onSubmit={onSubmit} className="flex flex-col w-full max-w-[349px] mx-auto">
-          <InputGroup className="flex bg-white mb-[14px]">
-            <InputGroup.Text>
-              <Image
-                priority
-                src="/icons/envelope.svg"
-                height={20}
-                width={20}
-                alt=""
-                className="min-w-5 min-h-5"
-              />
-            </InputGroup.Text>
-            <InputGroup.Input
+        <form onSubmit={onSubmit} noValidate className="flex flex-col w-full max-w-[349px] mx-auto">
+          <motion.label
+            key={shake}
+            animate={shake ? { x: [0, -8, 8, -6, 6, 0] } : undefined}
+            transition={{ duration: 0.4 }}
+            className={cn(
+              "flex items-center justify-center gap-3 bg-white mb-[14px] rounded-full px-4 py-3 cursor-text transition-shadow focus-within:shadow-lg",
+              status === "error" && "ring-2 ring-red-500",
+            )}
+          >
+            <Image
+              priority
+              src="/icons/envelope.svg"
+              height={20}
+              width={20}
+              alt=""
+              className="min-w-5 min-h-5"
+            />
+            <input
               type="email"
               name="email"
-              required
+              value={email}
+              disabled={subscribed}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (status === "error") setStatus("idle");
+              }}
               aria-label="Email address"
+              aria-invalid={status === "error"}
+              autoComplete="email"
               placeholder="Enter your email address"
-              className="bg-transparent placeholder:text-black/40 placeholder:text-sm sm:placeholder:text-base"
+              className="field-sizing-content min-w-[8ch] max-w-full bg-transparent text-center outline-none placeholder:text-black/40 placeholder:text-sm sm:placeholder:text-base"
             />
-          </InputGroup>
-          <Button
-            variant="secondary"
-            className="text-sm sm:text-base font-medium bg-white h-12 rounded-full px-4 py-3"
+          </motion.label>
+          <motion.button
             type="submit"
+            whileTap={{ scale: 0.97 }}
+            animate={{ backgroundColor: subscribed ? "#01AB31" : "#FFFFFF" }}
+            className={cn(
+              "text-sm sm:text-base font-medium h-12 rounded-full px-4 py-3 flex items-center justify-center gap-2",
+              subscribed ? "text-white" : "text-black",
+            )}
           >
-            Subscribe to Newsletter
-          </Button>
-          {message && (
-            <p role="status" className="text-white text-sm mt-3 text-center">
-              {message}
-            </p>
-          )}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={subscribed ? "done" : "idle"}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="flex items-center gap-2"
+              >
+                {subscribed ? (
+                  <>
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <motion.path
+                        d="M5 13l4 4L19 7"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ duration: 0.4, delay: 0.1 }}
+                      />
+                    </svg>
+                    Subscribed
+                  </>
+                ) : (
+                  "Subscribe to Newsletter"
+                )}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
+          <div role="status" aria-live="polite" className="min-h-5">
+            <AnimatePresence>
+              {status === "error" && (
+                <motion.p
+                  key="error"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="text-red-400 text-sm mt-3 text-center"
+                >
+                  {error}
+                </motion.p>
+              )}
+              {subscribed && (
+                <motion.p
+                  key="ok"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="text-white text-sm mt-3 text-center"
+                >
+                  Thanks! You&apos;re subscribed to our latest offers.
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
         </form>
       </div>
     </div>
