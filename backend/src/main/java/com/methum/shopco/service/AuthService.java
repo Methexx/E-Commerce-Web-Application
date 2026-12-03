@@ -1,5 +1,6 @@
 package com.methum.shopco.service;
 
+import com.methum.shopco.dto.auth.ChangePasswordRequest;
 import com.methum.shopco.dto.auth.GoogleLoginRequest;
 import com.methum.shopco.dto.auth.LoginRequest;
 import com.methum.shopco.dto.auth.RegisterRequest;
@@ -99,6 +100,19 @@ public class AuthService {
         User user = currentUser(id);
         user.setName(name.trim());
         return users.save(user);
+    }
+
+    @Transactional
+    public void changePassword(Long id, ChangePasswordRequest request) {
+        User user = currentUser(id);
+        if (user.getPasswordHash() != null) {
+            String current = request.getCurrentPassword();
+            if (current == null || current.isEmpty() || !passwordEncoder.matches(current, user.getPasswordHash())) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Your current password is incorrect.", "currentPassword");
+            }
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        users.save(user);
     }
 
     private AuthResult result(User user, boolean remember) {
