@@ -1,4 +1,4 @@
-import AnimatedCounter from "@/app/components/ui/AnimatedCounter";
+import CountUp from "@/app/components/ui/CountUp";
 import { Separator } from "@/app/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { integralCF } from "@/app/fonts";
@@ -13,8 +13,8 @@ const Header = () => {
       <div className="md:max-w-frame mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2">
         <section className="max-w-frame px-4">
           <motion.h2
-            initial={{ y: "100px", opacity: 0, rotate: 10 }}
-            whileInView={{ y: "0", opacity: 1, rotate: 0 }}
+            initial={{ y: "100px", opacity: 0 }}
+            whileInView={{ y: "0", opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
             className={cn([
@@ -56,7 +56,21 @@ const Header = () => {
           >
             <div className="flex flex-col">
               <span className="font-bold text-2xl md:text-xl lg:text-3xl xl:text-[40px] xl:mb-2">
-                <AnimatedCounter from={0} to={200} />+
+                <CountUp
+                  from={0}
+                  to={200}
+                  suffix="+"
+                  mode="count"
+                  easing="easeOut"
+                  format="standard"
+                  separator=","
+                  direction="up"
+                  duration={2.5}
+                  delay={0}
+                  trigger="mount"
+                  replayOnHover
+                  className="count-up-text"
+                />
               </span>
               <span className="text-xs xl:text-base text-black/60 text-nowrap">
                 International Brands
@@ -65,7 +79,21 @@ const Header = () => {
             <Separator className="ml-6 md:ml-0 h-12 md:h-full bg-black/10" orientation="vertical" />
             <div className="flex flex-col ml-6 md:ml-0">
               <span className="font-bold text-2xl md:text-xl lg:text-3xl xl:text-[40px] xl:mb-2">
-                <AnimatedCounter from={0} to={2000} />+
+                <CountUp
+                  from={0}
+                  to={2000}
+                  suffix="+"
+                  mode="count"
+                  easing="easeOut"
+                  format="standard"
+                  separator=","
+                  direction="up"
+                  duration={2.5}
+                  delay={0}
+                  trigger="mount"
+                  replayOnHover
+                  className="count-up-text"
+                />
               </span>
               <span className="text-xs xl:text-base text-black/60 text-nowrap">
                 High-Quality Products
@@ -77,7 +105,21 @@ const Header = () => {
             />
             <div className="flex flex-col w-full text-center sm:w-auto sm:text-left mt-3 sm:mt-0 sm:ml-6 md:ml-0">
               <span className="font-bold text-2xl md:text-xl lg:text-3xl xl:text-[40px] xl:mb-2">
-                <AnimatedCounter from={0} to={30000} />+
+                <CountUp
+                  from={0}
+                  to={30000}
+                  suffix="+"
+                  mode="count"
+                  easing="easeOut"
+                  format="standard"
+                  separator=","
+                  direction="up"
+                  duration={2.5}
+                  delay={0}
+                  trigger="mount"
+                  replayOnHover
+                  className="count-up-text"
+                />
               </span>
               <span className="text-xs xl:text-base text-black/60 text-nowrap">
                 Happy Customers

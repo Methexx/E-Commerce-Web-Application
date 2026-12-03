@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { FiSliders } from "react-icons/fi";
 import { Button } from "@/app/components/ui/button";
 import {
@@ -13,31 +13,11 @@ import {
 import ReviewCard from "@/app/components/common/ReviewCard";
 import Rating from "@/app/components/ui/Rating";
 import { cn } from "@/lib/utils";
-import { productReviewsData } from "@/data/productReviews";
 import { Review } from "@/app/types/review.types";
+import { ReviewSort, createReview, getReviews } from "@/services/reviews";
 
 const INITIAL_VISIBLE = 6;
 const LOAD_STEP = 4;
-const BASE_COUNT = 451;
-
-type Sort = "latest" | "most-relevant" | "oldest";
-
-const storageKey = (productId: number) => `shopco-reviews-${productId}`;
-
-const readSaved = (productId: number): Review[] => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey(productId)) ?? "[]");
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-};
-
-const sorters: Record<Sort, (a: Review, b: Review) => number> = {
-  latest: (a, b) => Date.parse(b.date) - Date.parse(a.date) || b.id - a.id,
-  oldest: (a, b) => Date.parse(a.date) - Date.parse(b.date) || a.id - b.id,
-  "most-relevant": (a, b) => b.rating - a.rating || Date.parse(b.date) - Date.parse(a.date),
-};
 
 type FormErrors = Partial<Record<"name" | "rating" | "comment", string>>;
 
@@ -51,9 +31,13 @@ const validate = (name: string, rating: number, comment: string): FormErrors => 
   return errors;
 };
 
+/** Reviews live in the database, so every visitor sees the same list. */
 const ReviewsContent = ({ productId }: { productId: number }) => {
-  const [added, setAdded] = useState<Review[]>([]);
-  const [sort, setSort] = useState<Sort>("latest");
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [totalItems, setTotalItems] = useState(0);
+  const [displayCount, setDisplayCount] = useState(0);
+  const [loadError, setLoadError] = useState("");
+  const [sort, setSort] = useState<ReviewSort>("latest");
   const [ratingFilter, setRatingFilter] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
   const [visible, setVisible] = useState(INITIAL_VISIBLE);
@@ -63,61 +47,64 @@ const ReviewsContent = ({ productId }: { productId: number }) => {
   const [comment, setComment] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [reload, setReload] = useState(0);
+
+  const load = useCallback(async () => {
+    try {
+      const page = await getReviews(productId, { sort, rating: ratingFilter, limit: visible });
+      setReviews(page.items);
+      setTotalItems(page.totalItems);
+      setDisplayCount(page.displayCount);
+      setLoadError("");
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Could not load reviews.");
+    }
+  }, [productId, sort, ratingFilter, visible]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setAdded(readSaved(productId)), 0);
-    return () => window.clearTimeout(timer);
-  }, [productId]);
+    // Fetches from the API; the state is set once the answer arrives.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load, reload]);
 
-  const list = useMemo(() => {
-    const all = [...added, ...productReviewsData];
-    const filtered = ratingFilter ? all.filter((r) => Math.round(r.rating) === ratingFilter) : all;
-    return [...filtered].sort(sorters[sort]);
-  }, [added, sort, ratingFilter]);
-
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const found = validate(name, rating, comment);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    const review: Review = {
-      id: Date.now(),
-      user: name.trim(),
-      content: `"${comment.trim()}"`,
-      rating,
-      date: new Date().toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      }),
-    };
-    const next = [review, ...added];
-    setAdded(next);
+    setSaving(true);
     try {
-      localStorage.setItem(storageKey(productId), JSON.stringify(next));
-    } catch {
-      // Reviews then live in memory only.
+      await createReview(productId, {
+        authorName: name.trim(),
+        rating,
+        comment: comment.trim(),
+      });
+      setName("");
+      setRating(0);
+      setComment("");
+      setFormOpen(false);
+      setSort("latest");
+      setRatingFilter(0);
+      setVisible(INITIAL_VISIBLE);
+      setReload((count) => count + 1);
+      setNotice("Thanks! Your review has been added.");
+    } catch (error) {
+      setErrors({
+        comment: error instanceof Error ? error.message : "Could not save your review.",
+      });
+    } finally {
+      setSaving(false);
     }
-    setName("");
-    setRating(0);
-    setComment("");
-    setFormOpen(false);
-    setSort("latest");
-    setRatingFilter(0);
-    setNotice("Thanks! Your review has been added.");
   };
-
-  const shown = list.slice(0, visible);
 
   return (
     <section>
       <div className="flex items-center justify-between flex-col sm:flex-row mb-5 sm:mb-6">
         <div className="flex items-center mb-4 sm:mb-0">
           <h3 className="text-xl sm:text-2xl font-bold text-black mr-2">All Reviews</h3>
-          <span className="text-sm sm:text-base text-text-muted">
-            ({BASE_COUNT + added.length})
-          </span>
+          <span className="text-sm sm:text-base text-text-muted">({displayCount})</span>
         </div>
         <div className="flex items-center gap-2.5">
           <button
@@ -132,7 +119,7 @@ const ReviewsContent = ({ productId }: { productId: number }) => {
           >
             <FiSliders className="text-xl" />
           </button>
-          <Select value={sort} onValueChange={(value) => setSort(value as Sort)}>
+          <Select value={sort} onValueChange={(value) => setSort(value as ReviewSort)}>
             <SelectTrigger
               aria-label="Sort reviews"
               className="min-w-[120px] font-medium text-xs sm:text-base px-4 py-3 sm:px-5 sm:py-4 text-black bg-surface-light border-none rounded-full h-12 shadow-none"
@@ -238,7 +225,11 @@ const ReviewsContent = ({ productId }: { productId: number }) => {
               <span className="text-black/40">{comment.length}/500</span>
             </div>
           </div>
-          <Button type="submit" className="bg-black rounded-full h-12 px-8 font-medium">
+          <Button
+            type="submit"
+            disabled={saving}
+            className="bg-black rounded-full h-12 px-8 font-medium"
+          >
             Submit Review
           </Button>
         </form>
@@ -250,17 +241,25 @@ const ReviewsContent = ({ productId }: { productId: number }) => {
         </p>
       )}
 
-      {shown.length > 0 ? (
+      {loadError && (
+        <p role="alert" className="text-discount text-sm text-center py-4">
+          {loadError}
+        </p>
+      )}
+
+      {reviews.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5 sm:mb-9">
-          {shown.map((review) => (
+          {reviews.map((review) => (
             <ReviewCard key={review.id} data={review} isAction isDate />
           ))}
         </div>
       ) : (
-        <p className="text-black/60 text-center py-10">No reviews with this rating yet.</p>
+        !loadError && (
+          <p className="text-black/60 text-center py-10">No reviews with this rating yet.</p>
+        )
       )}
 
-      {visible < list.length && (
+      {visible < totalItems && (
         <div className="w-full px-4 sm:px-0 text-center">
           <button
             type="button"
