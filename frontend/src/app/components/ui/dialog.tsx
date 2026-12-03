@@ -35,6 +35,7 @@ const DialogContent = React.forwardRef<
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
+      data-lenis-prevent
       className={cn(
         "fixed z-50 bg-white shadow-lg outline-none overflow-y-auto",
         "inset-x-0 bottom-0 max-h-[92vh] rounded-t-[20px] p-6",

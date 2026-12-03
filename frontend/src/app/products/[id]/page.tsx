@@ -2,14 +2,16 @@ import ProductListSec from "@/app/components/common/ProductListSec";
 import BreadcrumbProduct from "@/app/components/product-page/BreadcrumbProduct";
 import Header from "@/app/components/product-page/Header";
 import Tabs from "@/app/components/product-page/Tabs";
-import { getProduct, relatedProductData } from "@/data/products";
+import { getProduct, getRelatedProducts } from "@/services/products";
 import { notFound } from "next/navigation";
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = getProduct(Number(id));
+  const productId = Number(id);
+  const product = Number.isInteger(productId) ? await getProduct(productId) : null;
 
   if (!product) notFound();
+  const related = await getRelatedProducts(product.id);
 
   return (
     <main>
@@ -22,7 +24,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <Tabs productId={product.id} />
       </div>
       <div className="mb-[50px] sm:mb-20">
-        <ProductListSec title="You might also like" data={relatedProductData} />
+        <ProductListSec title="You might also like" data={related} />
       </div>
     </main>
   );

@@ -77,7 +77,7 @@ export const PasswordField = ({
           placeholder={placeholder}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={cn(inputClass, "pr-12")}
+          className={cn(inputClass, "pr-12 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden")}
           onChange={(e) => onValueChange(e.target.value)}
         />
         <button

@@ -1,0 +1,45 @@
+# Local development database for SHOP.CO.
+#   docker compose up -d                  start MySQL
+#   docker compose --profile tools up -d  start MySQL and Adminer (web DB viewer on :8081)
+#   docker compose down                   stop (data is kept in the named volume)
+#   docker compose down -v                stop and DELETE all data
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: shopco-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-shopco}
+      MYSQL_USER: ${MYSQL_USER:-shopco}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - shopco-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  adminer:
+    image: adminer:4
+    container_name: shopco-adminer
+    profiles: ["tools"]
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    ports:
+      - "8081:8080"
+
+volumes:
+  shopco-mysql-data:

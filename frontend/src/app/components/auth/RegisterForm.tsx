@@ -20,7 +20,10 @@ type Errors = {
 };
 
 const RegisterForm = ({ onSuccess }: { onSuccess: (message: string) => void }) => {
-  const { register } = useAuth();
+  const { register, verifyEmail, resendVerification } = useAuth();
+  const [verifying, setVerifying] = useState(false);
+  const [code, setCode] = useState("");
+  const [notice, setNotice] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -50,18 +53,90 @@ const RegisterForm = ({ onSuccess }: { onSuccess: (message: string) => void }) =
     setLoading(true);
     try {
       await register(name, email, password);
-      onSuccess(`Welcome, ${name.trim().split(" ")[0]}! Your account is ready.`);
+      setVerifying(true);
     } catch (error) {
-      if (error instanceof AuthError && error.field) {
+      if (
+        error instanceof AuthError &&
+        (error.field === "email" || error.field === "password" || error.field === "name")
+      ) {
         setErrors({ [error.field]: error.message });
       } else {
-        setFormError("Something went wrong. Please try again.");
+        setFormError(
+          error instanceof AuthError ? error.message : "Something went wrong. Please try again.",
+        );
       }
       setShake((count) => count + 1);
     } finally {
       setLoading(false);
     }
   };
+
+  if (verifying)
+    return (
+      <FormShell
+        shake={shake}
+        onSubmit={async (event) => {
+          event.preventDefault();
+          setFormError("");
+          if (!/^\d{6}$/.test(code)) {
+            setFormError("Enter the six-digit code.");
+            return;
+          }
+          setLoading(true);
+          try {
+            await verifyEmail(email, code);
+            onSuccess(`Welcome, ${name.trim().split(" ")[0]}! Your account is ready.`);
+          } catch (error) {
+            setFormError(error instanceof Error ? error.message : "Could not verify your email.");
+          } finally {
+            setLoading(false);
+          }
+        }}
+      >
+        <p className="text-sm text-black/60">
+          Enter the six-digit code sent to {email}. It expires in 10 minutes.
+        </p>
+        <TextField
+          label="Verification code"
+          value={code}
+          autoComplete="one-time-code"
+          maxLength={6}
+          onValueChange={setCode}
+        />
+        {formError && (
+          <p role="alert" className="text-discount text-sm">
+            {formError}
+          </p>
+        )}
+        {notice && (
+          <p role="status" className="text-sm">
+            {notice}
+          </p>
+        )}
+        <SubmitButton loading={loading}>Verify email</SubmitButton>
+        <button
+          type="button"
+          disabled={loading}
+          className="text-sm underline"
+          onClick={async () => {
+            setLoading(true);
+            setFormError("");
+            try {
+              await resendVerification(email);
+              setNotice(
+                "If verification is pending, a code will be sent. Please wait a minute between requests.",
+              );
+            } catch (error) {
+              setFormError(error instanceof Error ? error.message : "Could not send code.");
+            } finally {
+              setLoading(false);
+            }
+          }}
+        >
+          Resend code
+        </button>
+      </FormShell>
+    );
 
   return (
     <FormShell shake={shake} onSubmit={submit}>

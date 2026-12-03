@@ -24,6 +24,24 @@ sequenceDiagram
     A-->>B: Cart with server-calculated totals
 ```
 
+## Sign in (cookie authentication)
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as API
+    participant D as MySQL
+    B->>A: POST /api/auth/login (email, password)
+    A->>D: Load user, check BCrypt hash
+    A-->>B: 200 user + Set-Cookie shopco_token (HttpOnly, signed JWT)
+    B->>A: GET /api/auth/me (cookie sent automatically)
+    A-->>B: 200 current user
+    B->>A: POST /api/auth/logout
+    A-->>B: Set-Cookie shopco_token expired
+```
+
+Google sign-in sends the Google ID token to `POST /api/auth/google`. The API verifies it with the public keys published by Google and then sets the same cookie.
+
 ## Decisions
 - Layered backend with DTOs keeps the API separate from the database.
 - Guest cart, because the task does not ask for authentication.

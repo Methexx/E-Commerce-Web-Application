@@ -8,8 +8,8 @@ import { validateEmail } from "@/lib/validation";
 import { FormShell, SubmitButton, TextField } from "./fields";
 
 const ForgotPasswordForm = () => {
-  const { forgotPassword, setView } = useAuth();
-  const [email, setEmail] = useState("");
+  const { forgotPassword, setView, user } = useAuth();
+  const [email, setEmail] = useState(user?.email ?? "");
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -24,19 +24,25 @@ const ForgotPasswordForm = () => {
       return;
     }
     setLoading(true);
-    await forgotPassword(email);
-    setLoading(false);
-    setSent(true);
+    try {
+      await forgotPassword(email);
+      setSent(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+      setShake((count) => count + 1);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div>
       <button
         type="button"
-        onClick={() => setView("login")}
+        onClick={() => setView(user ? "profile" : "login")}
         className="flex items-center gap-2 text-sm text-black/60 hover:text-black mb-4"
       >
-        <FiArrowLeft /> Back to log in
+        <FiArrowLeft /> {user ? "Back to profile" : "Back to log in"}
       </button>
       {sent ? (
         <div className="text-center py-4" role="status">
@@ -67,7 +73,7 @@ const ForgotPasswordForm = () => {
           <p className="font-bold text-lg mb-1">Check your inbox</p>
           <p className="text-sm text-black/60">
             If an account exists for <span className="text-black font-medium">{email.trim()}</span>,
-            we have sent a link to reset your password. (Demo: no email is actually sent.)
+            we have sent a link to reset your password.
           </p>
         </div>
       ) : (

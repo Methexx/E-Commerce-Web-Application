@@ -1,144 +1,103 @@
 "use client";
 
-import React, { useState } from "react";
-import { FcGoogle } from "react-icons/fc";
-import { FaApple, FaFacebook } from "react-icons/fa6";
-import { FiArrowLeft, FiUser } from "react-icons/fi";
+import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { validateEmail, validateName } from "@/lib/validation";
-import type { AuthProvider } from "@/services/auth";
-import { TextField, SubmitButton } from "./fields";
 
-type Provider = Exclude<AuthProvider, "password">;
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
+const GOOGLE_SCRIPT = "https://accounts.google.com/gsi/client";
 
-const providers: { id: Provider; label: string; icon: React.ReactNode }[] = [
-  { id: "google", label: "Google", icon: <FcGoogle className="text-xl" /> },
-  { id: "facebook", label: "Facebook", icon: <FaFacebook className="text-xl text-[#1877F2]" /> },
-  { id: "apple", label: "Apple", icon: <FaApple className="text-xl" /> },
-];
+type GoogleIdentity = {
+  initialize: (config: {
+    client_id: string;
+    callback: (response: { credential: string }) => void;
+  }) => void;
+  renderButton: (element: HTMLElement, options: Record<string, string | number>) => void;
+};
 
-/** Demo accounts shown in the simulated provider chooser. */
-const demoAccounts: Record<Provider, { name: string; email: string }[]> = {
-  google: [
-    { name: "Alex Morgan", email: "alex.morgan@gmail.com" },
-    { name: "Jamie Rivera", email: "jamie.rivera@gmail.com" },
-  ],
-  facebook: [{ name: "Alex Morgan", email: "alex.morgan@facebook.com" }],
-  apple: [{ name: "Alex Morgan", email: "alex.morgan@icloud.com" }],
+declare global {
+  interface Window {
+    google?: { accounts: { id: GoogleIdentity } };
+  }
+}
+
+let scriptPromise: Promise<void> | null = null;
+
+/** Loads Google Identity Services once for the whole page. */
+const loadGoogleScript = (): Promise<void> => {
+  if (window.google?.accounts?.id) return Promise.resolve();
+  scriptPromise ??= new Promise<void>((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = GOOGLE_SCRIPT;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      scriptPromise = null;
+      reject(new Error("Could not load Google sign-in."));
+    };
+    document.head.appendChild(script);
+  });
+  return scriptPromise;
 };
 
 type SocialButtonsProps = {
-  /** Called with the welcome message once a social sign-in succeeds. */
+  /** Called with the welcome message once sign-in succeeds. */
   onSuccess: (message: string) => void;
-  /** Lets the parent hide the rest of the form while the chooser is open. */
-  onChooserChange?: (open: boolean) => void;
 };
 
-const SocialButtons = ({ onSuccess, onChooserChange }: SocialButtonsProps) => {
-  const { socialLogin } = useAuth();
-  const [provider, setProvider] = useState<Provider | null>(null);
-  const [custom, setCustom] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [errors, setErrors] = useState<{ name?: string | null; email?: string | null }>({});
-  const [loading, setLoading] = useState<string | null>(null);
+const SocialButtons = ({ onSuccess }: SocialButtonsProps) => {
+  const { googleLogin } = useAuth();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const handlers = useRef({ googleLogin, onSuccess });
+  const [error, setError] = useState("");
 
-  const choose = (next: Provider | null) => {
-    setProvider(next);
-    setCustom(false);
-    setErrors({});
-    onChooserChange?.(next !== null);
-  };
+  useEffect(() => {
+    handlers.current = { googleLogin, onSuccess };
+  });
 
-  const signIn = async (who: Provider, accountName: string, accountEmail: string) => {
-    setLoading(accountEmail);
-    try {
-      await socialLogin(who, accountName, accountEmail);
-      onSuccess(`Welcome, ${accountName.split(" ")[0]}!`);
-    } finally {
-      setLoading(null);
-    }
-  };
-
-  const submitCustom = (e: React.FormEvent) => {
-    e.preventDefault();
-    const found = { name: validateName(name), email: validateEmail(email) };
-    setErrors(found);
-    if (found.name || found.email || !provider) return;
-    void signIn(provider, name, email);
-  };
-
-  if (provider) {
-    const label = providers.find((item) => item.id === provider)?.label;
-    return (
-      <div>
-        <button
-          type="button"
-          onClick={() => choose(null)}
-          className="flex items-center gap-2 text-sm text-black/60 hover:text-black mb-4"
-        >
-          <FiArrowLeft /> Back
-        </button>
-        <h3 className="font-bold text-lg mb-1">Choose a {label} account</h3>
-        <p className="text-xs text-black/50 mb-4">
-          Demo only: no real {label} sign-in happens and no data leaves this browser.
-        </p>
-        {!custom ? (
-          <div className="space-y-2">
-            {demoAccounts[provider].map((account) => (
-              <button
-                key={account.email}
-                type="button"
-                disabled={loading !== null}
-                onClick={() => signIn(provider, account.name, account.email)}
-                className="w-full flex items-center gap-3 rounded-full border border-black/10 px-4 py-3 text-left transition-colors hover:bg-surface-light disabled:opacity-60"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black text-white text-sm font-medium">
-                  {account.name.charAt(0)}
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-medium leading-tight">{account.name}</span>
-                  <span className="block text-sm text-black/60 truncate">{account.email}</span>
-                </span>
-                {loading === account.email && (
-                  <span className="ml-auto h-4 w-4 rounded-full border-2 border-black/20 border-t-black animate-spin" />
-                )}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setCustom(true)}
-              className="w-full flex items-center gap-3 rounded-full border border-dashed border-black/20 px-4 py-3 text-left text-black/70 hover:bg-surface-light"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-light">
-                <FiUser />
-              </span>
-              Use another account
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={submitCustom} noValidate className="space-y-4">
-            <TextField
-              label="Full name"
-              value={name}
-              autoComplete="name"
-              error={errors.name}
-              onValueChange={setName}
-            />
-            <TextField
-              label="Email"
-              type="email"
-              value={email}
-              autoComplete="email"
-              error={errors.email}
-              onValueChange={setEmail}
-            />
-            <SubmitButton loading={loading !== null}>Continue with {label}</SubmitButton>
-          </form>
-        )}
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID) return;
+    let cancelled = false;
+    let renderCheck: number | undefined;
+    loadGoogleScript()
+      .then(() => {
+        const container = containerRef.current;
+        if (cancelled || !container || !window.google) return;
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: async ({ credential }) => {
+            setError("");
+            try {
+              await handlers.current.googleLogin(credential);
+              handlers.current.onSuccess("Welcome!");
+            } catch (e) {
+              setError(e instanceof Error ? e.message : "Google sign-in failed. Please try again.");
+            }
+          },
+        });
+        window.google.accounts.id.renderButton(container, {
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          shape: "pill",
+          text: "continue_with",
+          logo_alignment: "center",
+          width: Math.min(Math.round(container.offsetWidth) || 384, 400),
+        });
+        // Google draws its button in an iframe; none after a few seconds means the origin or client ID is wrong.
+        renderCheck = window.setTimeout(() => {
+          if (!cancelled && !container.querySelector("iframe")) {
+            setError(
+              "Google sign-in could not start. Open the site at http://localhost:3000 and try again.",
+            );
+          }
+        }, 4000);
+      })
+      .catch((e: Error) => !cancelled && setError(e.message));
+    return () => {
+      cancelled = true;
+      window.clearTimeout(renderCheck);
+    };
+  }, []);
 
   return (
     <div>
@@ -147,20 +106,23 @@ const SocialButtons = ({ onSuccess, onChooserChange }: SocialButtonsProps) => {
         <span className="text-sm text-black/50">or continue with</span>
         <span className="h-px flex-1 bg-black/10" />
       </div>
-      <div className="grid grid-cols-3 gap-3">
-        {providers.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-label={`Continue with ${item.label}`}
-            onClick={() => choose(item.id)}
-            className="flex h-12 items-center justify-center gap-2 rounded-full border border-black/10 text-sm font-medium transition-colors hover:bg-surface-light"
-          >
-            {item.icon}
-            <span className="hidden sm:inline">{item.label}</span>
-          </button>
-        ))}
-      </div>
+
+      {GOOGLE_CLIENT_ID ? (
+        <div ref={containerRef} className="flex min-h-[44px] w-full justify-center" />
+      ) : (
+        <button
+          type="button"
+          disabled
+          className="flex h-12 w-full items-center justify-center rounded-full border border-black/10 text-sm font-medium opacity-60"
+        >
+          Continue with Google (not configured)
+        </button>
+      )}
+      {error && (
+        <p role="alert" className="text-discount text-sm mt-2 text-center">
+          {error}
+        </p>
+      )}
     </div>
   );
 };

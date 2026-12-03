@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { validateName } from "@/lib/validation";
 import ForgotPasswordForm from "./ForgotPasswordForm";
 import LoginForm from "./LoginForm";
+import ChangePasswordForm from "./ChangePasswordForm";
 import RegisterForm from "./RegisterForm";
 import SocialButtons from "./SocialButtons";
 import { FormShell, SubmitButton, TextField } from "./fields";
@@ -112,7 +113,7 @@ const Profile = ({ onClose }: { onClose: () => void }) => {
         <button
           type="button"
           onClick={() => {
-            logout();
+            void logout();
             onClose();
           }}
           className="h-12 rounded-full border border-black/10 text-sm font-medium text-discount hover:bg-discount-background"
@@ -120,6 +121,7 @@ const Profile = ({ onClose }: { onClose: () => void }) => {
           Sign out
         </button>
       </div>
+      <ChangePasswordForm />
     </div>
   );
 };
@@ -127,13 +129,11 @@ const Profile = ({ onClose }: { onClose: () => void }) => {
 const AuthModal = () => {
   const { open, view, setView, closeAuth, user } = useAuth();
   const [welcome, setWelcome] = useState<string | null>(null);
-  const [chooser, setChooser] = useState(false);
 
   useEffect(() => {
     if (!open) {
       const timer = window.setTimeout(() => {
         setWelcome(null);
-        setChooser(false);
       }, 200);
       return () => window.clearTimeout(timer);
     }
@@ -145,7 +145,7 @@ const AuthModal = () => {
     return () => window.clearTimeout(timer);
   }, [welcome, closeAuth]);
 
-  const current = user && view !== "profile" ? "profile" : view;
+  const current = user && view !== "profile" && view !== "forgot" ? "profile" : view;
   const showTabs = current === "login" || current === "register";
 
   return (
@@ -167,7 +167,7 @@ const AuthModal = () => {
               </DialogDescription>
             </div>
 
-            {showTabs && !chooser && (
+            {showTabs && (
               <div
                 role="tablist"
                 aria-label="Account"
@@ -208,51 +208,40 @@ const AuthModal = () => {
               >
                 {current === "login" && (
                   <>
-                    {!chooser && <LoginForm onSuccess={setWelcome} />}
-                    <SocialButtons onSuccess={setWelcome} onChooserChange={setChooser} />
-                    {!chooser && (
-                      <p className="text-center text-sm text-black/60 mt-5">
-                        New to SHOP.CO?{" "}
-                        <button
-                          type="button"
-                          onClick={() => setView("register")}
-                          className="text-black font-medium underline"
-                        >
-                          Create an account
-                        </button>
-                      </p>
-                    )}
+                    <LoginForm onSuccess={setWelcome} />
+                    <SocialButtons onSuccess={setWelcome} />
+                    <p className="text-center text-sm text-black/60 mt-5">
+                      New to SHOP.CO?{" "}
+                      <button
+                        type="button"
+                        onClick={() => setView("register")}
+                        className="text-black font-medium underline"
+                      >
+                        Create an account
+                      </button>
+                    </p>
                   </>
                 )}
                 {current === "register" && (
                   <>
-                    {!chooser && <RegisterForm onSuccess={setWelcome} />}
-                    <SocialButtons onSuccess={setWelcome} onChooserChange={setChooser} />
-                    {!chooser && (
-                      <p className="text-center text-sm text-black/60 mt-5">
-                        Already have an account?{" "}
-                        <button
-                          type="button"
-                          onClick={() => setView("login")}
-                          className="text-black font-medium underline"
-                        >
-                          Log in
-                        </button>
-                      </p>
-                    )}
+                    <RegisterForm onSuccess={setWelcome} />
+                    <SocialButtons onSuccess={setWelcome} />
+                    <p className="text-center text-sm text-black/60 mt-5">
+                      Already have an account?{" "}
+                      <button
+                        type="button"
+                        onClick={() => setView("login")}
+                        className="text-black font-medium underline"
+                      >
+                        Log in
+                      </button>
+                    </p>
                   </>
                 )}
                 {current === "forgot" && <ForgotPasswordForm />}
                 {current === "profile" && <Profile onClose={closeAuth} />}
               </motion.div>
             </AnimatePresence>
-
-            {showTabs && !chooser && (
-              <p className="text-center text-xs text-black/40 mt-5">
-                Demo sign-in: accounts are stored only in this browser until the backend is
-                connected.
-              </p>
-            )}
           </>
         )}
       </DialogContent>

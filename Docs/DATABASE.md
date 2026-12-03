@@ -8,6 +8,7 @@ erDiagram
     CARTS ||--o{ CART_ITEMS : contains
     PRODUCT_VARIANTS ||--o{ CART_ITEMS : selected_in
     PROMO_CODES |o--o{ CARTS : applied_to
+    USERS ||--o{ PASSWORD_RESET_TOKENS : requests
 
     PRODUCTS {
         bigint id PK
@@ -59,6 +60,23 @@ erDiagram
         int discount_percent
         boolean active
     }
+    USERS {
+        bigint id PK
+        varchar name
+        varchar email UK
+        varchar password_hash "null for Google-only accounts"
+        varchar provider "LOCAL or GOOGLE"
+        varchar google_sub UK
+        varchar role
+        datetime created_at
+    }
+    PASSWORD_RESET_TOKENS {
+        bigint id PK
+        bigint user_id FK
+        varchar token_hash UK "SHA-256, raw token never stored"
+        datetime expires_at
+        datetime used_at
+    }
     NEWSLETTER_SUBSCRIBERS {
         bigint id PK
         varchar email UK
@@ -78,6 +96,9 @@ erDiagram
 - IDs use `GenerationType.IDENTITY` (MySQL `AUTO_INCREMENT`).
 - Cart UUIDs are stored as text: annotate `carts.id` with `@JdbcTypeCode(SqlTypes.CHAR)`.
 - Average rating and review count are calculated, not stored.
+
+## Local setup (Docker)
+`docker compose up -d` starts MySQL 8.4 (see the README). Spring Boot reads `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` from the environment or the root `.env` file, and creates the tables on start (`ddl-auto=update`).
 
 ## Setup (Aiven)
 1. Create a free MySQL service in the Aiven console.
