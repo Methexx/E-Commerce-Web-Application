@@ -23,7 +23,7 @@ const socialsData: SocialNetworks[] = [
   {
     id: 3,
     icon: <FaLinkedin />,
-    url: "https://www.linkedin.com/",
+    url: "https://www.linkedin.com/company/cyphlab/posts/",
   },
 ];
 
