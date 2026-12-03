@@ -35,6 +35,7 @@ Cookie based. Login, register and Google sign-in set an `httpOnly` cookie named 
 | POST | `/auth/google` | `{ "credential" }` (Google ID token) | 200 + user + cookie | 401 invalid token, 503 not configured |
 | GET | `/auth/me` | none | 200 user | 401 |
 | PATCH | `/auth/me` | `{ "name" }` | 200 user | 400, 401 |
+| POST | `/auth/change-password` | `{ "currentPassword", "newPassword" }` (the current one is only needed if the account already has a password) | 200 | 400 field errors, 401 |
 | POST | `/auth/logout` | none | 200, clears the cookie | none |
 | POST | `/auth/forgot-password` | `{ "email" }` | 200 always (never reveals whether the email exists) | 400 |
 | POST | `/auth/reset-password` | `{ "token", "password" }` | 200 | 400 invalid, used or expired token |
