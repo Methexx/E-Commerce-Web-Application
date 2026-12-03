@@ -25,6 +25,14 @@ const Reviews = ({ data }: ReviewsProps) => {
   const [count, setCount] = React.useState(0);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const isClient = useIsClient();
+  const [paused, setPaused] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!api || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => api.scrollNext(), 3500);
+    return () => window.clearInterval(timer);
+  }, [api, paused]);
 
   React.useEffect(() => {
     if (!api) {
@@ -48,7 +56,13 @@ const Reviews = ({ data }: ReviewsProps) => {
   if (!isClient) return null;
 
   return (
-    <section className="overflow-hidden">
+    <section
+      className="overflow-hidden"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
       <motion.div
         initial={{ x: "100px", opacity: 0 }}
         whileInView={{ x: "0", opacity: 1 }}
