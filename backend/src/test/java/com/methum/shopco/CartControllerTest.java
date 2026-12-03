@@ -3,6 +3,9 @@ package com.methum.shopco;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -15,6 +18,7 @@ import com.methum.shopco.repository.CartRepository;
 import com.methum.shopco.repository.NewsletterSubscriberRepository;
 import com.methum.shopco.repository.PasswordResetTokenRepository;
 import com.methum.shopco.repository.UserRepository;
+import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -213,11 +217,13 @@ class CartControllerTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"fan@example.com\"}"))
                 .andExpect(status().isCreated());
+        assertThat(lastEmail()).contains("You're subscribed", "SAVE20", "/shop");
         mvc.perform(post("/api/newsletter")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"FAN@example.com\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errors.email").exists());
+        verify(mailSender, times(1)).send(any(MimeMessage.class)); // no second welcome email
         mvc.perform(post("/api/newsletter")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"no-at-sign.com\"}"))

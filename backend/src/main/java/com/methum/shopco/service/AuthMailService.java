@@ -55,6 +55,44 @@ public class AuthMailService {
                 "Use this link to reset your SHOP.CO password: " + link + "\nThis link expires in 30 minutes.");
     }
 
+    public void sendNewsletterWelcome(String recipient) {
+        String shopLink = properties.getFrontendUrl() + "/shop";
+        String content = """
+                <p style="margin:0 0 10px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#00dfd8;">Newsletter</p>
+                <h1 style="margin:0 0 14px;font-size:30px;line-height:1.2;color:#ffffff;">You're subscribed! &#127881;</h1>
+                <p style="margin:0 0 26px;font-size:15px;line-height:1.6;color:#a1a1a1;">Thanks for joining the SHOP.CO newsletter. Here's what you'll get from us:</p>
+                {{perks}}
+                <p style="margin:26px 0 10px;font-size:14px;color:#ededed;">A little welcome gift: 20% off your next order.</p>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td bgcolor="#7928ca" style="padding:2px;border-radius:10px;background:{{rainbow}};">
+                <div style="padding:18px;text-align:center;background:#0a0a0a;border-radius:8px;">
+                <span style="font-family:'SFMono-Regular',Consolas,monospace;font-size:28px;font-weight:700;letter-spacing:6px;color:#ffffff;">SAVE20</span>
+                <p style="margin:6px 0 0;font-size:12px;color:#a1a1a1;">Enter this code in your cart</p>
+                </div></td></tr></table>
+                <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:28px;"><tr><td align="center" bgcolor="#7928ca" style="border-radius:8px;background:{{rainbow}};">
+                <a href="{{link}}" style="display:inline-block;padding:14px 30px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">Start shopping</a>
+                </td></tr></table>
+                """.replace("{{perks}}",
+                        perk("#ff0080", "New arrivals first", "See the latest drops before anyone else.")
+                                + perk("#7928ca", "Members-only offers", "Discounts and early access to our sales.")
+                                + perk("#0070f3", "Style picks every week", "Outfits and trends picked for you."))
+                .replace("{{rainbow}}", RAINBOW)
+                .replace("{{link}}", shopLink);
+        deliver(recipient, "You're subscribed to SHOP.CO", layout(content,
+                "You're receiving this because you subscribed to the SHOP.CO newsletter."),
+                "Thanks for subscribing to the SHOP.CO newsletter! You'll hear about new arrivals, members-only offers"
+                        + " and weekly style picks first. Welcome gift: use code SAVE20 for 20% off your next order."
+                        + " Start shopping: " + shopLink);
+    }
+
+    /** One perk row with a coloured left border. */
+    private static String perk(String color, String title, String text) {
+        return """
+                <div style="margin:0 0 10px;padding:12px 16px;background:#111111;border-left:3px solid %s;border-radius:6px;">
+                <p style="margin:0 0 2px;font-size:14px;font-weight:700;color:#ffffff;">%s</p>
+                <p style="margin:0;font-size:13px;color:#a1a1a1;">%s</p></div>
+                """.formatted(color, title, text);
+    }
+
     /** Black page, dark card, a colourful gradient bar on top and a quiet footer (inline CSS for email clients). */
     private static String layout(String content, String footnote) {
         return """
