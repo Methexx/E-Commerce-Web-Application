@@ -252,11 +252,15 @@ export function Home() {
       </section>
       <div id="brands" className="brands">
         <div className="container">
-          <b className="brand-versace">VERSACE</b>
-          <b className="brand-zara">ZARA</b>
-          <b className="brand-gucci">GUCCI</b>
-          <b className="brand-prada">PRADA</b>
-          <b className="brand-calvin">Calvin Klein</b>
+          {["versace", "zara", "gucci", "prada", "calvin-klein"].map((brand) => (
+            <Image
+              key={brand}
+              src={`/icons/${brand}-logo.svg`}
+              alt={brand === "calvin-klein" ? "Calvin Klein" : brand.toUpperCase()}
+              width={160}
+              height={42}
+            />
+          ))}
         </div>
       </div>
       <section className="container showcase">
@@ -276,11 +280,11 @@ export function Home() {
       <section className="container styles">
         <h2>BROWSE BY DRESS STYLE</h2>
         <div className="style-grid">
-          {["Casual", "Formal", "Party", "Gym"].map((s, i) => (
+          {["Casual", "Formal", "Party", "Gym"].map((s) => (
             <Link
               key={s}
               href={`/shop?style=${s}`}
-              style={{ backgroundImage: `url(/images/product-${i + 1}.png)` }}
+              style={{ backgroundImage: "url(/images/placeholder.svg)" }}
             >
               {s}
             </Link>

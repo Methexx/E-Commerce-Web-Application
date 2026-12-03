@@ -56,7 +56,7 @@ export const products: Product[] = names.map((name, i) => ({
     "Formal",
     "Casual",
   ][i],
-  image: `/images/product-${(i % 4) + 1}.png`,
+  image: "/images/placeholder.svg",
   rating: [4.5, 3.5, 4.5, 4.5, 5, 4, 3, 4.5, 4.5, 3.5, 4.5, 5][i],
 }));
 export const salePrice = (p: Product) => Math.round(p.price * (100 - p.discount)) / 100;

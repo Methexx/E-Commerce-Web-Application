@@ -124,7 +124,7 @@ a {
 }
 .hero {
   position: relative;
-  background: var(--color-surface) url("/images/hero.png") no-repeat center / cover;
+  background: var(--color-surface);
   overflow: hidden;
 }
 .hero-content {
@@ -212,6 +212,13 @@ a {
   min-height: 120px;
   flex-wrap: wrap;
   font-size: clamp(20px, 3vw, 32px);
+}
+.brands img {
+  width: auto;
+  max-width: 16%;
+  height: auto;
+  max-height: 38px;
+  object-fit: contain;
 }
 .brand-versace,
 .brand-gucci,
@@ -808,6 +815,10 @@ footer {
   .brands .container {
     justify-content: center;
     padding-block: 25px;
+  }
+  .brands img {
+    max-width: 27%;
+    max-height: 30px;
   }
   .showcase {
     padding-block: 45px;
