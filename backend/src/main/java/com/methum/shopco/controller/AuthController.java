@@ -1,6 +1,7 @@
 package com.methum.shopco.controller;
 
 import com.methum.shopco.config.AuthProperties;
+import com.methum.shopco.dto.auth.ChangePasswordRequest;
 import com.methum.shopco.dto.auth.ForgotPasswordRequest;
 import com.methum.shopco.dto.auth.GoogleLoginRequest;
 import com.methum.shopco.dto.auth.LoginRequest;
@@ -63,6 +64,13 @@ public class AuthController {
     public UserResponse updateMe(
             @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody UpdateProfileRequest request) {
         return UserResponse.from(authService.updateName(userId(jwt), request.getName()));
+    }
+
+    @PostMapping("/change-password")
+    public MessageResponse changePassword(
+            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(userId(jwt), request);
+        return new MessageResponse("Your password has been changed.");
     }
 
     @PostMapping("/logout")

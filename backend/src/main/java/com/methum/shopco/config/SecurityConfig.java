@@ -58,7 +58,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/me")
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/me", "/api/auth/change-password")
                         .authenticated()
                         .requestMatchers(HttpMethod.OPTIONS, "/**")
                         .permitAll()
@@ -85,7 +85,9 @@ public class SecurityConfig {
     BearerTokenResolver cookieTokenResolver() {
         return request -> {
             String path = request.getRequestURI();
-            if (path.startsWith("/api/auth/") && !path.equals("/api/auth/me")) {
+            if (path.startsWith("/api/auth/")
+                    && !path.equals("/api/auth/me")
+                    && !path.equals("/api/auth/change-password")) {
                 return null;
             }
             Cookie[] cookies = request.getCookies();
