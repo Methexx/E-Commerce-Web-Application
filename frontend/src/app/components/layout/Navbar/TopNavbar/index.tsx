@@ -92,7 +92,7 @@ const TopNavbar = () => {
           </NavigationMenuList>
         </NavigationMenu>
         <form action="/shop" role="search" className="hidden md:flex mr-3 lg:mr-10 flex-1">
-          <InputGroup className="flex bg-[#F0F0F0]">
+          <InputGroup className="flex bg-surface-light">
             <InputGroup.Text>
               <Image
                 priority
