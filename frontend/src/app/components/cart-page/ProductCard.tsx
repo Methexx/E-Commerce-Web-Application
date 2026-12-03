@@ -5,7 +5,7 @@ import { PiTrashFill } from "react-icons/pi";
 import Image from "next/image";
 import Link from "next/link";
 import CartCounter from "@/app/components/ui/CartCounter";
-import PriceDisplay from "@/app/components/ui/PriceDisplay";
+import { formatMoney } from "@/lib/pricing";
 import { Button } from "../ui/button";
 import { CartItem, useCart } from "@/context/CartContext";
 
@@ -18,7 +18,7 @@ const ProductCard = ({ data }: ProductCardProps) => {
   const href = `/products/${data.id}`;
 
   return (
-    <div className="flex items-start space-x-4">
+    <div className="flex items-start gap-4">
       <Link
         href={href}
         className="bg-surface-warm rounded-lg w-full min-w-[100px] max-w-[100px] sm:max-w-[124px] aspect-square overflow-hidden"
@@ -40,27 +40,25 @@ const ProductCard = ({ data }: ProductCardProps) => {
           <Button
             variant="ghost"
             size="icon"
-            className="h-5 w-5 md:h-9 md:w-9"
+            className="h-5 w-5 md:h-6 md:w-6 hover:bg-transparent"
             aria-label={`Remove ${data.name}`}
             onClick={() => removeItem(data)}
           >
-            <PiTrashFill className="text-xl md:text-2xl text-red-600" />
+            <PiTrashFill className="text-xl md:text-[22px] text-discount" />
           </Button>
         </div>
-        <div className="-mt-1">
+        <div className="mt-0.5">
           <span className="text-black text-xs md:text-sm mr-1">Size:</span>
           <span className="text-black/60 text-xs md:text-sm">{data.attributes[0]}</span>
         </div>
-        <div className="mb-auto -mt-1.5">
+        <div className="mb-auto">
           <span className="text-black text-xs md:text-sm mr-1">Color:</span>
           <span className="text-black/60 text-xs md:text-sm">{data.attributes[1]}</span>
         </div>
         <div className="flex items-center flex-wrap justify-between">
-          <PriceDisplay
-            price={data.price}
-            originalPrice={data.originalPrice}
-            discountPercent={data.discountPercent}
-          />
+          <span className="font-bold text-black text-xl xl:text-2xl">
+            {formatMoney(data.price)}
+          </span>
           <CartCounter
             initialValue={data.quantity}
             onAdd={() => setQuantity(data, data.quantity + 1)}
@@ -68,7 +66,7 @@ const ProductCard = ({ data }: ProductCardProps) => {
               data.quantity === 1 ? removeItem(data) : setQuantity(data, data.quantity - 1)
             }
             isZeroDelete
-            className="px-5 py-3 max-h-8 md:max-h-10 min-w-[105px] max-w-[105px] sm:max-w-32"
+            className="h-8 min-w-[105px] max-w-[105px] py-0 sm:h-11 sm:min-w-[126px] sm:max-w-[126px]"
           />
         </div>
       </div>

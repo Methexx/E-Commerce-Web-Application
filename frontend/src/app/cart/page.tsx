@@ -40,7 +40,7 @@ export default function CartPage() {
               your cart
             </h2>
             <div className="flex flex-col lg:flex-row space-y-5 lg:space-y-0 lg:space-x-5 items-start">
-              <div className="w-full p-3.5 md:px-6 flex-col space-y-4 md:space-y-6 rounded-[20px] border border-black/10">
+              <div className="w-full p-3.5 md:px-6 md:py-5 flex-col space-y-4 md:space-y-6 rounded-[20px] border border-black/10">
                 {items.map((product, idx) => (
                   <React.Fragment key={`${product.id}-${product.attributes.join("-")}`}>
                     <ProductCard data={product} />
@@ -52,19 +52,19 @@ export default function CartPage() {
                 <h6 className="text-xl md:text-2xl font-bold text-black">Order Summary</h6>
                 <div className="flex flex-col space-y-5">
                   <div className="flex items-center justify-between">
-                    <span className="md:text-xl text-black/60">Subtotal</span>
+                    <span className="md:text-xl text-text-muted">Subtotal</span>
                     <span className="md:text-xl font-bold">{formatMoney(subtotal)}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="md:text-xl text-black/60">
+                    <span className="md:text-xl text-text-muted">
                       Discount{promoCode ? ` (-${promoPercent}%)` : ""}
                     </span>
-                    <span className="md:text-xl font-bold text-red-600">
+                    <span className="md:text-xl font-bold text-discount">
                       -{formatMoney(discount)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="md:text-xl text-black/60">Delivery Fee</span>
+                    <span className="md:text-xl text-text-muted">Delivery Fee</span>
                     <span className="md:text-xl font-bold">{formatMoney(deliveryFee)}</span>
                   </div>
                   <hr className="border-t-black/10" />
