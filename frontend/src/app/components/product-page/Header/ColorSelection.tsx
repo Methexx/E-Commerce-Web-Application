@@ -24,7 +24,7 @@ const ColorSelection = ({ value, onChange }: ColorSelectionProps) => {
   return (
     <div className="flex flex-col">
       <span className="text-sm sm:text-base text-black/60 mb-4">Select Colors</span>
-      <div className="flex items-center flex-wrap space-x-3 sm:space-x-4">
+      <div className="flex items-center flex-wrap gap-3 sm:gap-4">
         {colorsData.map((color) => (
           <button
             key={color.name}
