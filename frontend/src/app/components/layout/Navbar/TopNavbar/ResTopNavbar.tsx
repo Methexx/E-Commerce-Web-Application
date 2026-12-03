@@ -23,13 +23,16 @@ import {
 const ResTopNavbar = ({ data }: { data: NavMenu }) => {
   return (
     <Sheet>
-      <SheetTrigger asChild className="cursor-pointer">
+      <SheetTrigger
+        aria-label="Open menu"
+        className="tap-target relative flex cursor-pointer items-center"
+      >
         <Image
           priority
           src="/icons/menu.svg"
           height={100}
           width={100}
-          alt="menu"
+          alt=""
           className="max-w-[22px] max-h-[22px]"
         />
       </SheetTrigger>
@@ -61,7 +64,7 @@ const ResTopNavbar = ({ data }: { data: NavMenu }) => {
                         {item.label}
                       </AccordionTrigger>
                       <AccordionContent className="p-4 pb-0 border-l flex flex-col">
-                        {item.children.map((itemChild, idx) => (
+                        {item.children.map((itemChild) => (
                           <SheetClose key={itemChild.id} asChild className="w-fit py-2 text-base">
                             <Link href={itemChild.url ?? "/"}>{itemChild.label}</Link>
                           </SheetClose>
