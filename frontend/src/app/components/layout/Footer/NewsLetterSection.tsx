@@ -79,10 +79,10 @@ const NewsLetterSection = () => {
             <Image
               priority
               src="/icons/envelope.svg"
-              height={20}
-              width={20}
+              height={16}
+              width={22}
               alt=""
-              className="min-w-5 min-h-5"
+              className="min-w-5 h-auto"
             />
             <input
               type="email"

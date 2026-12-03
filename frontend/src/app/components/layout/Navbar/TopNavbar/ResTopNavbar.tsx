@@ -27,14 +27,7 @@ const ResTopNavbar = ({ data }: { data: NavMenu }) => {
         aria-label="Open menu"
         className="tap-target relative flex cursor-pointer items-center"
       >
-        <Image
-          priority
-          src="/icons/menu.svg"
-          height={100}
-          width={100}
-          alt=""
-          className="max-w-[22px] max-h-[22px]"
-        />
+        <Image priority src="/icons/menu.svg" height={16} width={20} alt="" />
       </SheetTrigger>
       <SheetContent side="left" className="overflow-y-auto">
         <SheetHeader className="mb-10">
