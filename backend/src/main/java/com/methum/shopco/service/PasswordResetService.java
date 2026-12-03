@@ -29,6 +29,7 @@ public class PasswordResetService {
     private final PasswordResetTokenRepository tokens;
     private final PasswordEncoder passwordEncoder;
     private final AuthProperties properties;
+    private final AuthMailService mail;
     private final SecureRandom random = new SecureRandom();
 
     /** Always completes quietly so the response never reveals whether an email is registered. */
@@ -60,10 +61,7 @@ public class PasswordResetService {
     }
 
     private void deliver(User user, String link) {
-        if ("log".equals(properties.getMailMode())) {
-            // Local development: no mail server, so the link is printed to the console.
-            log.info("Password reset link for {}: {}", user.getEmail(), link);
-        }
+        mail.sendPasswordReset(user.getEmail(), link);
     }
 
     private String newToken() {
