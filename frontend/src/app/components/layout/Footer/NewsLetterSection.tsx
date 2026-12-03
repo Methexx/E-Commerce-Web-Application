@@ -89,7 +89,9 @@ const NewsLetterSection = () => {
           <motion.button
             type="submit"
             whileTap={{ scale: 0.97 }}
-            animate={{ backgroundColor: subscribed ? "#01AB31" : "#FFFFFF" }}
+            animate={{
+              backgroundColor: subscribed ? "var(--color-success)" : "var(--color-background)",
+            }}
             className={cn(
               "text-sm sm:text-base font-medium h-12 rounded-full px-4 py-3 flex items-center justify-center gap-2",
               subscribed ? "text-white" : "text-black",
