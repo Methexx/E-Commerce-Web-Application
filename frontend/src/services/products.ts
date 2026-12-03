@@ -13,7 +13,12 @@ export type FilterOptions = {
 };
 
 async function getJson<T>(path: string): Promise<T | null> {
-  const response = await fetch(`${API_URL}${path}`, { cache: "no-store" });
+  // A stalled API fails after 10s instead of hanging; app/error.tsx then shows a friendly page.
+  // (No try/catch here: Next.js uses a thrown signal from fetch to mark the page as dynamic.)
+  const response = await fetch(`${API_URL}${path}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`The API answered ${response.status} for ${path}`);
   return (await response.json()) as T;
