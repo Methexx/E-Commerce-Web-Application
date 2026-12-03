@@ -10,8 +10,18 @@ import * as motion from "framer-motion/client";
 const Header = () => {
   return (
     <header className="sample-hero bg-[#F2F0F1] pt-10 md:pt-24 overflow-hidden">
-      <div className="md:max-w-frame mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2">
-        <section className="max-w-frame px-4">
+      <div className="hero-frame relative md:max-w-frame mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2">
+        {/* Desktop photo, pinned to the content frame so it sits the same on every screen width. */}
+        <Image
+          priority
+          src="/images/hero.png"
+          width={2160}
+          height={995}
+          sizes="(min-width: 1024px) 2600px, 1px"
+          alt=""
+          className="hero-photo hidden lg:block"
+        />
+        <section className="hero-copy relative z-10 max-w-frame px-4">
           <motion.h2
             initial={{ y: "100px", opacity: 0 }}
             whileInView={{ y: "0", opacity: 1 }}
@@ -19,7 +29,7 @@ const Header = () => {
             transition={{ duration: 0.6 }}
             className={cn([
               integralCF.className,
-              "font-bold text-4xl lg:text-[64px] lg:leading-[64px] mb-5 lg:mb-8",
+              "hero-title font-bold text-4xl lg:text-[64px] lg:leading-[64px] mb-5 lg:mb-8",
             ])}
           >
             FIND CLOTHES THAT MATCHES YOUR STYLE
@@ -29,7 +39,7 @@ const Header = () => {
             whileInView={{ y: "0", opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.5, duration: 0.6 }}
-            className="text-black/60 text-sm lg:text-base mb-6 lg:mb-8 max-w-[545px]"
+            className="hero-text text-black/60 text-sm lg:text-base mb-6 lg:mb-8 max-w-[545px]"
           >
             Browse through our diverse range of meticulously crafted garments, designed to bring out
             your individuality and cater to your sense of style.
@@ -52,7 +62,7 @@ const Header = () => {
             whileInView={{ y: "0", opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 1.5, duration: 0.6 }}
-            className="flex md:h-full md:max-h-11 lg:max-h-[52px] xl:max-h-[68px] items-center justify-center md:justify-start flex-wrap sm:flex-nowrap md:space-x-3 lg:space-x-6 xl:space-x-8 md:mb-[116px]"
+            className="hero-stats flex md:h-full md:max-h-11 lg:max-h-[52px] xl:max-h-[68px] items-center justify-center md:justify-start flex-wrap sm:flex-nowrap md:space-x-3 lg:space-x-6 xl:space-x-8 md:mb-[116px]"
           >
             <div className="flex flex-col">
               <span className="font-bold text-2xl md:text-xl lg:text-3xl xl:text-[40px] xl:mb-2">

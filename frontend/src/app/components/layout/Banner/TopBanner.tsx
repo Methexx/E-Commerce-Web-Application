@@ -15,7 +15,7 @@ const TopBanner = () => {
   const firstName = user?.name.trim().split(" ")[0];
 
   return (
-    <div className="relative z-30 bg-black text-white text-center py-2 px-2 sm:px-4 xl:px-0">
+    <div className="top-banner relative z-30 bg-black text-white text-center py-2 px-2 sm:px-4 xl:px-0">
       <div className="relative max-w-frame mx-auto px-8 sm:px-0">
         {!ready ? (
           // Keep the banner height while the session is checked, so it does not flash the wrong message.
