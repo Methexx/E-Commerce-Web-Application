@@ -96,7 +96,7 @@ const UserMenu = () => {
               role="menuitem"
               onClick={() => {
                 setOpen(false);
-                logout();
+                void logout();
               }}
               className="w-full rounded-full px-3 py-2.5 text-left text-sm text-discount hover:bg-discount-background"
             >

@@ -21,7 +21,7 @@ const MobileAccount = () => {
             </button>
           </SheetClose>
           <SheetClose asChild>
-            <button type="button" className="text-discount" onClick={logout}>
+            <button type="button" className="text-discount" onClick={() => void logout()}>
               Sign out
             </button>
           </SheetClose>
