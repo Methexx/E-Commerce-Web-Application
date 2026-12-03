@@ -57,8 +57,8 @@ const PaginationPrevious = ({
     className={cn("gap-1 px-2.5 xs:pl-2.5", className)}
     {...props}
   >
-    <ArrowLeftIcon className="h-4 w-4 hidden xs:block" />
-    <span className="xs:ml-2">Previous</span>
+    <ArrowLeftIcon className="h-4 w-4" />
+    <span className="hidden sm:inline sm:ml-2">Previous</span>
   </PaginationLink>
 );
 PaginationPrevious.displayName = "PaginationPrevious";
@@ -70,8 +70,8 @@ const PaginationNext = ({ className, ...props }: React.ComponentProps<typeof Pag
     className={cn("gap-1 px-2.5 xs:pr-2.5", className)}
     {...props}
   >
-    <span className="xs:mr-2">Next</span>
-    <ArrowRightIcon className="h-4 w-4 hidden xs:block" />
+    <span className="hidden sm:inline sm:mr-2">Next</span>
+    <ArrowRightIcon className="h-4 w-4" />
   </PaginationLink>
 );
 PaginationNext.displayName = "PaginationNext";
