@@ -1,78 +1,149 @@
-export type Product = {
-  id: number;
-  name: string;
-  price: number;
-  originalPrice?: number;
-  discount: number;
-  category: string;
-  style: string;
-  image: string;
-  rating: number;
-};
-const names = [
-  "T-shirt with Tape Details",
-  "Skinny Fit Jeans",
-  "Checkered Shirt",
-  "Sleeve Striped T-shirt",
-  "Vertical Striped Shirt",
-  "Courage Graphic T-shirt",
-  "Loose Fit Bermuda Shorts",
-  "Faded Skinny Jeans",
-  "One Life Graphic T-shirt",
-  "Gradient Graphic T-shirt",
-  "Polo with Tipping Details",
-  "Black Striped T-shirt",
+import { Product } from "@/app/types/product.types";
+
+export const allProducts: Product[] = [
+  {
+    id: 1,
+    title: "T-shirt with Tape Details",
+    srcUrl: "/images/pic1.png",
+    price: 120,
+    discount: { amount: 0, percentage: 0 },
+    rating: 4.5,
+    category: "T-shirts",
+    style: "Casual",
+  },
+  {
+    id: 2,
+    title: "Skinny Fit Jeans",
+    srcUrl: "/images/pic2.png",
+    price: 240,
+    originalPrice: 260,
+    discount: { amount: 0, percentage: 20 },
+    rating: 3.5,
+    category: "Jeans",
+    style: "Casual",
+  },
+  {
+    id: 3,
+    title: "Checkered Shirt",
+    srcUrl: "/images/pic3.png",
+    price: 180,
+    discount: { amount: 0, percentage: 0 },
+    rating: 4.5,
+    category: "Shirts",
+    style: "Casual",
+  },
+  {
+    id: 4,
+    title: "Sleeve Striped T-shirt",
+    srcUrl: "/images/pic4.png",
+    price: 130,
+    originalPrice: 160,
+    discount: { amount: 0, percentage: 30 },
+    rating: 4.5,
+    category: "T-shirts",
+    style: "Casual",
+  },
+  {
+    id: 5,
+    title: "Vertical Striped Shirt",
+    srcUrl: "/images/pic5.png",
+    price: 212,
+    originalPrice: 232,
+    discount: { amount: 0, percentage: 20 },
+    rating: 5,
+    category: "Shirts",
+    style: "Formal",
+  },
+  {
+    id: 6,
+    title: "Courage Graphic T-shirt",
+    srcUrl: "/images/pic6.png",
+    price: 145,
+    discount: { amount: 0, percentage: 0 },
+    rating: 4,
+    category: "T-shirts",
+    style: "Casual",
+  },
+  {
+    id: 7,
+    title: "Loose Fit Bermuda Shorts",
+    srcUrl: "/images/pic7.png",
+    price: 80,
+    discount: { amount: 0, percentage: 0 },
+    rating: 3,
+    category: "Shorts",
+    style: "Gym",
+  },
+  {
+    id: 8,
+    title: "Faded Skinny Jeans",
+    srcUrl: "/images/pic8.png",
+    price: 210,
+    discount: { amount: 0, percentage: 0 },
+    rating: 4.5,
+    category: "Jeans",
+    style: "Casual",
+  },
+  {
+    id: 9,
+    title: "One Life Graphic T-shirt",
+    srcUrl: "/images/pic9.png",
+    gallery: ["/images/pic9.png", "/images/pic10.png", "/images/pic11.png"],
+    price: 260,
+    originalPrice: 300,
+    discount: { amount: 0, percentage: 40 },
+    rating: 4.5,
+    category: "T-shirts",
+    style: "Casual",
+  },
+  {
+    id: 10,
+    title: "Polo with Contrast Trims",
+    srcUrl: "/images/pic12.png",
+    price: 212,
+    originalPrice: 242,
+    discount: { amount: 0, percentage: 20 },
+    rating: 4,
+    category: "Shirts",
+    style: "Formal",
+  },
+  {
+    id: 11,
+    title: "Gradient Graphic T-shirt",
+    srcUrl: "/images/pic13.png",
+    price: 145,
+    discount: { amount: 0, percentage: 0 },
+    rating: 3.5,
+    category: "T-shirts",
+    style: "Party",
+  },
+  {
+    id: 12,
+    title: "Polo with Tipping Details",
+    srcUrl: "/images/pic14.png",
+    price: 180,
+    discount: { amount: 0, percentage: 0 },
+    rating: 4.5,
+    category: "Shirts",
+    style: "Formal",
+  },
+  {
+    id: 13,
+    title: "Black Striped T-shirt",
+    srcUrl: "/images/pic15.png",
+    price: 120,
+    originalPrice: 150,
+    discount: { amount: 0, percentage: 30 },
+    rating: 5,
+    category: "T-shirts",
+    style: "Casual",
+  },
 ];
-const prices = [120, 240, 180, 130, 212, 145, 80, 210, 260, 145, 180, 120];
-export const products: Product[] = names.map((name, i) => ({
-  id: i + 1,
-  name,
-  price: prices[i],
-  originalPrice: [
-    undefined,
-    260,
-    undefined,
-    160,
-    232,
-    undefined,
-    undefined,
-    undefined,
-    300,
-    undefined,
-    undefined,
-    150,
-  ][i],
-  discount: [0, 20, 0, 30, 20, 0, 0, 0, 13, 0, 0, 10][i],
-  category: [
-    "T-shirts",
-    "Jeans",
-    "Shirts",
-    "T-shirts",
-    "Shirts",
-    "T-shirts",
-    "Shorts",
-    "Jeans",
-    "T-shirts",
-    "T-shirts",
-    "Shirts",
-    "T-shirts",
-  ][i],
-  style: [
-    "Casual",
-    "Casual",
-    "Casual",
-    "Casual",
-    "Formal",
-    "Casual",
-    "Gym",
-    "Casual",
-    "Casual",
-    "Party",
-    "Formal",
-    "Casual",
-  ][i],
-  image: "/images/placeholder.svg",
-  rating: [4.5, 3.5, 4.5, 4.5, 5, 4, 3, 4.5, 4.5, 3.5, 4.5, 5][i],
-}));
-export const salePrice = (p: Product) => p.price;
-export const money = (value: number) => `$${value.toFixed(2).replace(/\.00$/, "")}`;
+
+const byIds = (ids: number[]) => ids.map((id) => allProducts.find((p) => p.id === id)!);
+
+export const newArrivalsData: Product[] = byIds([1, 2, 3, 4]);
+export const topSellingData: Product[] = byIds([5, 6, 7, 8]);
+export const relatedProductData: Product[] = byIds([10, 11, 12, 13]);
+
+export const getProduct = (id: number) => allProducts.find((p) => p.id === id);
