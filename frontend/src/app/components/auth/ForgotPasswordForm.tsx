@@ -8,8 +8,8 @@ import { validateEmail } from "@/lib/validation";
 import { FormShell, SubmitButton, TextField } from "./fields";
 
 const ForgotPasswordForm = () => {
-  const { forgotPassword, setView } = useAuth();
-  const [email, setEmail] = useState("");
+  const { forgotPassword, setView, user } = useAuth();
+  const [email, setEmail] = useState(user?.email ?? "");
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -39,10 +39,10 @@ const ForgotPasswordForm = () => {
     <div>
       <button
         type="button"
-        onClick={() => setView("login")}
+        onClick={() => setView(user ? "profile" : "login")}
         className="flex items-center gap-2 text-sm text-black/60 hover:text-black mb-4"
       >
-        <FiArrowLeft /> Back to log in
+        <FiArrowLeft /> {user ? "Back to profile" : "Back to log in"}
       </button>
       {sent ? (
         <div className="text-center py-4" role="status">

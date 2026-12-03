@@ -14,7 +14,7 @@ type Errors = { password?: string | null; confirm?: string | null };
 
 const ResetPasswordForm = () => {
   const token = useSearchParams().get("token") ?? "";
-  const { resetPassword, openAuth } = useAuth();
+  const { resetPassword, openAuth, user } = useAuth();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Errors>({});
@@ -110,14 +110,16 @@ const ResetPasswordForm = () => {
         </motion.div>
         <h1 className="text-2xl font-bold">Password updated</h1>
         <p className="text-sm text-black/60 mt-1 mb-6">
-          You can now log in with your new password.
+          {user
+            ? "Your new password is ready to use."
+            : "You can now log in with your new password."}
         </p>
         <button
           type="button"
-          onClick={() => openAuth("login")}
+          onClick={() => openAuth(user ? "profile" : "login")}
           className="w-full h-[52px] rounded-full bg-black text-white font-medium hover:bg-black/80 transition-all"
         >
-          Log in
+          {user ? "Back to profile" : "Log in"}
         </button>
       </div>
     );

@@ -10,7 +10,7 @@ type Errors = { current?: string | null; next?: string | null; confirm?: string 
 
 /** Change the password, or set one for the first time when the account only uses Google. */
 const ChangePasswordForm = () => {
-  const { user, changePassword } = useAuth();
+  const { user, changePassword, setView } = useAuth();
   const hasPassword = user?.provider === "password";
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
@@ -82,13 +82,22 @@ const ChangePasswordForm = () => {
         <div className="mt-4">
           <FormShell shake={shake} onSubmit={submit}>
             {hasPassword && (
-              <PasswordField
-                label="Current password"
-                value={current}
-                autoComplete="current-password"
-                error={errors.current}
-                onValueChange={setCurrent}
-              />
+              <div>
+                <PasswordField
+                  label="Current password"
+                  value={current}
+                  autoComplete="current-password"
+                  error={errors.current}
+                  onValueChange={setCurrent}
+                />
+                <button
+                  type="button"
+                  onClick={() => setView("forgot")}
+                  className="mt-2 text-sm text-black/60 underline hover:text-black"
+                >
+                  Forgot your password?
+                </button>
+              </div>
             )}
             <PasswordField
               label="New password"
