@@ -32,12 +32,12 @@ Items with image, name, size, color and price; change quantity; remove; persiste
 ### Fixed behaviour
 - Guest cart; the cart UUID is kept in `localStorage`.
 - Brands, testimonials and FAQs are static content.
-- Account icon is visual only. Checkout button shows "Checkout is outside the scope of this task".
+- Account icon opens the sign in / register dialog. Checkout button shows "Checkout is outside the scope of this task".
 - On Sale -> `/shop?onSale=true`; New Arrivals -> `/shop?sort=newest`; Brands -> brand showcase.
 
 ### Out of scope
-Authentication, admin dashboard, checkout, payments, wishlist, order history, deployment.
-If CyphLab replies that authentication is required, stop and re-plan with approval.
+Admin dashboard, checkout, payments, wishlist, order history, deployment.
+Authentication was added at the owner's request (register, log in, Google sign-in, password reset); see `API.md`.
 
 ## 4. Phases
 
