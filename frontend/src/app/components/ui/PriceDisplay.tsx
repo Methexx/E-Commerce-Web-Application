@@ -36,7 +36,7 @@ const PriceDisplay = ({
           </span>
           <span
             className={cn(
-              "font-medium py-1.5 px-3.5 rounded-full bg-[#FF3333]/10 text-[#FF3333]",
+              "font-medium py-1.5 px-3.5 rounded-full bg-discount-background text-discount",
               badgeClass,
             )}
           >
