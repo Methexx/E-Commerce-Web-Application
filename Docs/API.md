@@ -24,6 +24,24 @@ Base URL: `http://localhost:8080/api`. JSON only. No authentication.
 
 All cart endpoints return the full cart.
 
+## Authentication
+
+Cookie based. Login, register and Google sign-in set an `httpOnly` cookie named `shopco_token` (a signed JWT, 7 days, or 30 days with remember me). The browser sends it automatically, so the frontend must call the API with `credentials: "include"`. CORS allows only `APP_CORS_ORIGIN` with credentials.
+
+| Method | Path | Body | Success | Errors |
+|---|---|---|---|---|
+| POST | `/auth/register` | `{ "name", "email", "password" }` | 201 + user + cookie | 400 validation, 409 email exists |
+| POST | `/auth/login` | `{ "email", "password", "remember" }` | 200 + user + cookie | 400, 401 (same message for unknown email or wrong password), 429 after 5 failures in 15 min |
+| POST | `/auth/google` | `{ "credential" }` (Google ID token) | 200 + user + cookie | 401 invalid token, 503 not configured |
+| GET | `/auth/me` | none | 200 user | 401 |
+| PATCH | `/auth/me` | `{ "name" }` | 200 user | 400, 401 |
+| POST | `/auth/logout` | none | 200, clears the cookie | none |
+| POST | `/auth/forgot-password` | `{ "email" }` | 200 always (never reveals whether the email exists) | 400 |
+| POST | `/auth/reset-password` | `{ "token", "password" }` | 200 | 400 invalid, used or expired token |
+
+User: `{ "id": "1", "name": "Jamie Rivera", "email": "jamie@example.com", "provider": "password" }` (`provider` is `password` or `google`).
+Rules: name 1-60; email valid and unique (stored lowercase); password 8-72 characters with an upper case letter, a lower case letter and a number. Passwords are stored as BCrypt hashes. In local development the reset link is written to the backend console instead of being emailed.
+
 ## Product query parameters
 `search`, `category`, `style`, `colors`, `sizes` (comma separated), `minPrice`, `maxPrice`, `onSale`,
 `sort` = `newest` | `popular` | `price_asc` | `price_desc`, `page` (default 0), `limit` (default 9, max 50).
