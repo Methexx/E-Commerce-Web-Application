@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@theme {
+  --max-width-frame: 77.5rem;
+}
+.font-heading {
+  font-family: var(--font-heading);
+}
+.font-body {
+  font-family: var(--font-body);
+}
 :root {
   --color-background: #ffffff;
   --color-foreground: #000000;
