@@ -2,6 +2,7 @@ export type Product = {
   id: number;
   name: string;
   price: number;
+  originalPrice?: number;
   discount: number;
   category: string;
   style: string;
@@ -27,6 +28,20 @@ export const products: Product[] = names.map((name, i) => ({
   id: i + 1,
   name,
   price: prices[i],
+  originalPrice: [
+    undefined,
+    260,
+    undefined,
+    160,
+    232,
+    undefined,
+    undefined,
+    undefined,
+    300,
+    undefined,
+    undefined,
+    150,
+  ][i],
   discount: [0, 20, 0, 30, 20, 0, 0, 0, 13, 0, 0, 10][i],
   category: [
     "T-shirts",
@@ -59,5 +74,5 @@ export const products: Product[] = names.map((name, i) => ({
   image: "/images/placeholder.svg",
   rating: [4.5, 3.5, 4.5, 4.5, 5, 4, 3, 4.5, 4.5, 3.5, 4.5, 5][i],
 }));
-export const salePrice = (p: Product) => Math.round(p.price * (100 - p.discount)) / 100;
+export const salePrice = (p: Product) => p.price;
 export const money = (value: number) => `$${value.toFixed(2).replace(/\.00$/, "")}`;

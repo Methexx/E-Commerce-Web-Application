@@ -28,14 +28,20 @@ function Card({ p }: { p: Product }) {
         <Image src={p.image} alt={p.name} fill sizes="(max-width: 700px) 45vw, 25vw" />
       </div>
       <h3>{p.name}</h3>
-      <div className="rating">
-        ★★★★★ <span>{p.rating}/5</span>
+      <div className="rating" aria-label={`Rated ${p.rating} out of 5`}>
+        <span className="rating-stars" aria-hidden="true">
+          <span className="rating-stars-filled" style={{ width: `${p.rating * 20}%` }}>
+            ★★★★★
+          </span>
+          <span className="rating-stars-outline">★★★★★</span>
+        </span>
+        <span>{p.rating.toFixed(1)}/5</span>
       </div>
       <div className="price">
         {money(salePrice(p))}{" "}
         {p.discount > 0 && (
           <>
-            <del>{money(p.price)}</del> <small>-{p.discount}%</small>
+            <del>{money(p.originalPrice ?? p.price)}</del> <small>-{p.discount}%</small>
           </>
         )}
       </div>
@@ -135,7 +141,13 @@ function Footer() {
               We have clothes that suit your style and which you’re proud to wear. From women to
               men.
             </p>
-            <p>●　●　●　●</p>
+            <div className="social-icons">
+              {["xTwitter", "facebook", "instagram", "github"].map((icon) => (
+                <span className="social-icon" key={icon}>
+                  <Image src={`/icons/${icon}.svg`} alt={icon} width={16} height={16} />
+                </span>
+              ))}
+            </div>
           </div>
           {[
             ["COMPANY", "About", "Features", "Works", "Career"],
@@ -159,7 +171,11 @@ function Footer() {
         </div>
         <div className="footer-bottom">
           SHOP.CO © 2000–2023, All Rights Reserved{" "}
-          <span>VISA　 Mastercard　 PayPal　 Apple Pay　 Google Pay</span>
+          <span className="payment-icons">
+            {["Visa", "mastercard", "paypal", "applePay", "googlePay"].map((icon) => (
+              <Image key={icon} src={`/icons/${icon}.svg`} alt={icon} width={46} height={30} />
+            ))}
+          </span>
         </div>
       </div>
     </footer>
@@ -175,9 +191,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 const reviews = [
-  { name: "Sarah M.", text: "I'm blown away by the quality and style of the clothes I received." },
-  { name: "Alex K.", text: "Finding clothes that suit my personal style has never been easier." },
-  { name: "James L.", text: "The selection is diverse and on point with the latest trends." },
+  {
+    name: "Sarah M.",
+    text: "I'm blown away by the quality and style of the clothes I received from Shop.co. From casual wear to elegant dresses, every piece I've bought has exceeded my expectations.",
+  },
+  {
+    name: "Alex K.",
+    text: "Finding clothes that align with my personal style used to be a challenge until I discovered Shop.co. The range of options they offer is truly remarkable, catering to a variety of tastes and occasions.",
+  },
+  {
+    name: "James L.",
+    text: "As someone who's always on the lookout for unique fashion pieces, I'm thrilled to have stumbled upon Shop.co. The selection of clothes is not only diverse but also on-point with the latest trends.",
+  },
   { name: "Emma R.", text: "Great quality and a smooth shopping experience." },
 ];
 function Reviews() {
@@ -205,7 +230,14 @@ function Reviews() {
             <article className="review" key={r.name}>
               <div className="rating">★★★★★</div>
               <h3>
-                {r.name} <span className="verified">●</span>
+                {r.name}{" "}
+                <Image
+                  className="verified-icon"
+                  src="/icons/circleCheck.svg"
+                  width={19}
+                  height={19}
+                  alt="Verified"
+                />
               </h3>
               <p>“{r.text}”</p>
             </article>
@@ -219,12 +251,25 @@ export function Home() {
   return (
     <>
       <section className="hero">
-        <span className="hero-star hero-star-large" aria-hidden="true">
-          ✦
-        </span>
-        <span className="hero-star hero-star-small" aria-hidden="true">
-          ✦
-        </span>
+        <div className="hero-background" aria-hidden="true">
+          <Image src="/images/hero.png" alt="" fill sizes="100vw" priority />
+        </div>
+        <Image
+          className="hero-star hero-star-large"
+          src="/icons/big-star.svg"
+          alt=""
+          width={104}
+          height={104}
+          aria-hidden="true"
+        />
+        <Image
+          className="hero-star hero-star-small"
+          src="/icons/small-star.svg"
+          alt=""
+          width={56}
+          height={56}
+          aria-hidden="true"
+        />
         <div className="container hero-content">
           <h1>FIND CLOTHES THAT MATCHES YOUR STYLE</h1>
           <p>
@@ -498,7 +543,7 @@ export function ProductDetail({ id }: { id: string }) {
             {money(salePrice(p))}{" "}
             {p.discount > 0 && (
               <>
-                <del>{money(p.price)}</del> <small>-{p.discount}%</small>
+                <del>{money(p.originalPrice ?? p.price)}</del> <small>-{p.discount}%</small>
               </>
             )}
           </div>
