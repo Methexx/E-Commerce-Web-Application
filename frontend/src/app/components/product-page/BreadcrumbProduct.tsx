@@ -9,7 +9,7 @@ import {
 } from "@/app/components/ui/breadcrumb";
 import Link from "next/link";
 
-const BreadcrumbProduct = ({ title }: { title: string }) => {
+const BreadcrumbProduct = ({ title, category }: { title: string; category?: string }) => {
   return (
     <Breadcrumb className="mb-5 sm:mb-9">
       <BreadcrumbList>
@@ -24,6 +24,22 @@ const BreadcrumbProduct = ({ title }: { title: string }) => {
             <Link href="/shop">Shop</Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild>
+            <Link href="/shop">Men</Link>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        {category && (
+          <>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link href={`/shop?category=${encodeURIComponent(category)}`}>{category}</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+          </>
+        )}
         <BreadcrumbSeparator />
         <BreadcrumbItem>
           <BreadcrumbPage>{title}</BreadcrumbPage>
