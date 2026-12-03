@@ -3,7 +3,10 @@ package com.methum.shopco;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -19,6 +22,7 @@ import com.methum.shopco.repository.UserRepository;
 import com.methum.shopco.service.GoogleTokenVerifier;
 import com.methum.shopco.service.GoogleTokenVerifier.GoogleIdentity;
 import com.methum.shopco.service.PasswordResetService;
+import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.Cookie;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -26,6 +30,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.mail.MailSendException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -111,6 +116,23 @@ class AuthControllerTest extends AbstractIntegrationTest {
 
         User saved = users.findByEmail("jamie@example.com").orElseThrow();
         assertThat(saved.getPasswordHash()).startsWith("$2").isNotEqualTo(PASSWORD);
+    }
+
+    @Test
+    void registerReportsMailOutageAndCanBeRetried() throws Exception {
+        doThrow(new MailSendException("SMTP unreachable")).when(mailSender).send(any(MimeMessage.class));
+        mvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("name", text("Jamie Rivera"), "email", text("jamie@example.com"), "password", text(PASSWORD))))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.message").value(containsString("couldn't send the email")));
+        // Nothing was saved, so the same email can register once mail works again.
+        assertThat(users.findByEmail("jamie@example.com")).isEmpty();
+
+        reset(mailSender);
+        stubMailSender();
+        register("jamie@example.com");
+        assertThat(users.findByEmail("jamie@example.com").orElseThrow().getEmailVerified()).isTrue();
     }
 
     @Test
