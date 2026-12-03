@@ -4,7 +4,7 @@ E-commerce application based on the supplied Figma design. The frontend and back
 
 ## Run the frontend
 
-Requires Node.js 20.9 or newer.
+Requires Node.js 20.9 or newer. Copy `frontend/.env.example` to `frontend/.env.local` first (API address and optional Google client ID).
 
 ```powershell
 cd frontend
@@ -40,6 +40,18 @@ cd backend
 
 Open http://localhost:8080/api/status to check the backend (`"database":"up"` means MySQL is connected).
 
+## Google sign-in (optional)
+
+1. Google Cloud Console > APIs & Services > OAuth consent screen (External, app name SHOP.CO).
+2. Credentials > Create credentials > OAuth client ID > Web application, with the authorised JavaScript origin `http://localhost:3000`.
+3. Put the client ID in the root `.env` as `GOOGLE_CLIENT_ID` and in `frontend/.env.local` as `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, then restart the backend and the frontend.
+
+## Run order
+
+1. `docker compose up -d` (database)
+2. `cd backend; .\mvnw.cmd spring-boot:run` (API on port 8080)
+3. `cd frontend; npm run dev` (site on port 3000)
+
 ## Current status
 
 - Next.js App Router, TypeScript, Tailwind CSS, and ESLint are configured.
@@ -48,5 +60,5 @@ Open http://localhost:8080/api/status to check the backend (`"database":"up"` me
 - Newsletter submissions and reviews are demonstrations and are not saved to a server.
 - Product images are temporary mappings. Satoshi and Integral CF font files have not yet been added; system fallback fonts are used.
 - Spring Boot and the Maven wrapper are initialized with a basic status endpoint.
-- Sign in, register, forgot password and Google sign-in open from the profile icon. The Spring Boot API (`/api/auth/*`) is built and tested; the frontend still uses the browser-only demo in `frontend/src/services/auth.ts` until it is switched to the API.
+- Sign in, register, forgot password, change password and Google sign-in work against the Spring Boot API (`/api/auth/*`, httpOnly cookie). Facebook and Apple are marked "Soon". Locally the reset-password link is printed in the backend console instead of being emailed.
 - No database configuration or credentials have been added.
