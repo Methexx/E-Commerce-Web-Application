@@ -254,6 +254,62 @@ class AuthControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void changePasswordNeedsLoginAndTheCurrentPassword() throws Exception {
+        register("jamie@example.com");
+        Cookie cookie = loginCookie("jamie@example.com", PASSWORD);
+
+        mvc.perform(post("/api/auth/change-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("currentPassword", text(PASSWORD), "newPassword", text("Brand9New"))))
+                .andExpect(status().isUnauthorized());
+
+        mvc.perform(post("/api/auth/change-password")
+                        .cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("currentPassword", text("Wrong1234"), "newPassword", text("Brand9New"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.currentPassword").exists());
+
+        mvc.perform(post("/api/auth/change-password")
+                        .cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("currentPassword", text(PASSWORD), "newPassword", text("weak"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.newPassword").exists());
+
+        mvc.perform(post("/api/auth/change-password")
+                        .cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("currentPassword", text(PASSWORD), "newPassword", text("Brand9New"))))
+                .andExpect(status().isOk());
+
+        assertThat(loginCookie("jamie@example.com", "Brand9New")).isNotNull();
+        mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("email", text("jamie@example.com"), "password", text(PASSWORD))))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void googleOnlyAccountCanSetAPasswordWithoutTheCurrentOne() throws Exception {
+        when(googleVerifier.verify(anyString()))
+                .thenReturn(new GoogleIdentity("google-sub-9", "sam@gmail.com", "Sam Lee"));
+        MvcResult google = mvc.perform(post("/api/auth/google")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("credential", text("any-token"))))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        mvc.perform(post("/api/auth/change-password")
+                        .cookie(google.getResponse().getCookie("shopco_token"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("newPassword", text("Brand9New"))))
+                .andExpect(status().isOk());
+
+        assertThat(loginCookie("sam@gmail.com", "Brand9New")).isNotNull();
+    }
+
+    @Test
     void statusIsPublicAndReportsTheDatabase() throws Exception {
         mvc.perform(get("/api/status"))
                 .andExpect(status().isOk())
