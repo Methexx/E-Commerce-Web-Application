@@ -12,6 +12,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { integralCF } from "@/app/fonts";
 import { NavMenu } from "../navbar.types";
+import MobileAccount from "@/app/components/auth/MobileAccount";
 import {
   Accordion,
   AccordionContent,
@@ -73,6 +74,7 @@ const ResTopNavbar = ({ data }: { data: NavMenu }) => {
             </React.Fragment>
           ))}
         </div>
+        <MobileAccount />
       </SheetContent>
     </Sheet>
   );
