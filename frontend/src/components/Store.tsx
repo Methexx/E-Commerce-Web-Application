@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import { ChevronDown, Menu, Search, ShoppingCart, CircleUserRound, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { products, money, salePrice, type Product } from "@/data/products";
 
@@ -59,32 +60,44 @@ function Header() {
         <div className="promo">
           Sign up and get 20% off your first order. <span>Sign Up Now</span>
           <button aria-label="Dismiss announcement" onClick={() => setOpen(false)}>
-            ×
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
       )}
       <header className="header container">
-        <button className="menu-button" aria-label="Toggle menu" onClick={() => setMenu(!menu)}>
-          ☰
+        <button
+          className="menu-button"
+          aria-label="Toggle menu"
+          aria-expanded={menu}
+          aria-controls="site-navigation"
+          onClick={() => setMenu(!menu)}
+        >
+          <Menu aria-hidden="true" />
         </button>
         <Link className="logo" href="/">
           SHOP.CO
         </Link>
-        <nav className={menu ? "nav open" : "nav"}>
-          <Link href="/shop">Shop</Link>
+        <nav
+          id="site-navigation"
+          aria-label="Main navigation"
+          className={menu ? "nav open" : "nav"}
+        >
+          <Link href="/shop">
+            Shop <ChevronDown size={16} aria-hidden="true" />
+          </Link>
           <Link href="/shop?onSale=true">On Sale</Link>
           <Link href="/shop?sort=newest">New Arrivals</Link>
           <Link href="/#brands">Brands</Link>
         </nav>
         <form action="/shop" className="search">
-          <span>⌕</span>
+          <Search size={22} aria-hidden="true" />
           <input name="search" placeholder="Search for products..." aria-label="Search products" />
         </form>
         <Link href="/cart" className="header-icon" aria-label="Shopping cart">
-          🛒
+          <ShoppingCart size={24} aria-hidden="true" />
         </Link>
         <span className="header-icon" title="Account">
-          ◉
+          <CircleUserRound size={24} aria-hidden="true" />
         </span>
       </header>
     </>
@@ -206,6 +219,12 @@ export function Home() {
   return (
     <>
       <section className="hero">
+        <span className="hero-star hero-star-large" aria-hidden="true">
+          ✦
+        </span>
+        <span className="hero-star hero-star-small" aria-hidden="true">
+          ✦
+        </span>
         <div className="container hero-content">
           <h1>FIND CLOTHES THAT MATCHES YOUR STYLE</h1>
           <p>
@@ -233,11 +252,11 @@ export function Home() {
       </section>
       <div id="brands" className="brands">
         <div className="container">
-          <b>VERSACE</b>
-          <b>ZARA</b>
-          <b>GUCCI</b>
-          <b>PRADA</b>
-          <b>Calvin Klein</b>
+          <b className="brand-versace">VERSACE</b>
+          <b className="brand-zara">ZARA</b>
+          <b className="brand-gucci">GUCCI</b>
+          <b className="brand-prada">PRADA</b>
+          <b className="brand-calvin">Calvin Klein</b>
         </div>
       </div>
       <section className="container showcase">
