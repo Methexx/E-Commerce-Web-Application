@@ -13,11 +13,15 @@ interface SliderProps extends React.ComponentPropsWithoutRef<typeof SliderPrimit
 }
 
 const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, SliderProps>(
-  ({ className, min, max, step = 1, defaultValue = [min, max], label, ...props }, ref) => {
+  (
+    { className, min, max, step = 1, defaultValue = [min, max], label, onValueChange, ...props },
+    ref,
+  ) => {
     const [values, setValues] = React.useState<[number, number]>(defaultValue);
 
     const handleValueChange = (newValues: number[]) => {
       setValues([newValues[0], newValues[1]]);
+      onValueChange?.(newValues);
     };
 
     return (
@@ -29,8 +33,8 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
           max={max}
           step={step}
           value={values}
-          onValueChange={handleValueChange}
           {...props}
+          onValueChange={handleValueChange}
         >
           <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-primary/20">
             <SliderPrimitive.Range className="absolute h-full bg-primary" />
