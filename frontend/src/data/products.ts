@@ -146,4 +146,37 @@ export const newArrivalsData: Product[] = byIds([1, 2, 3, 4]);
 export const topSellingData: Product[] = byIds([5, 6, 7, 8]);
 export const relatedProductData: Product[] = byIds([10, 11, 12, 13]);
 
-export const getProduct = (id: number) => allProducts.find((p) => p.id === id);
+export const CATALOG_SIZE = 100;
+
+/** Small seeded random generator so the server and browser build the same catalog. */
+const seeded = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+/**
+ * Mock of the products table: the 13 Figma products first, then the same clothes
+ * shuffled again and again with new ids until the shop has CATALOG_SIZE items.
+ */
+const buildCatalog = (): Product[] => {
+  const random = seeded(2026);
+  const result = [...allProducts];
+  while (result.length < CATALOG_SIZE) {
+    const round = [...allProducts];
+    for (let i = round.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [round[i], round[j]] = [round[j], round[i]];
+    }
+    for (const base of round) {
+      if (result.length >= CATALOG_SIZE) break;
+      result.push({ ...base, id: result.length + 1 });
+    }
+  }
+  return result;
+};
+
+export const catalog: Product[] = buildCatalog();
+
+export const getProduct = (id: number) => catalog.find((p) => p.id === id);

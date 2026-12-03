@@ -3,7 +3,7 @@ export type Discount = {
   percentage: number;
 };
 
-export type ProductCategory = "T-shirts" | "Shirts" | "Shorts" | "Jeans";
+export type ProductCategory = "T-shirts" | "Shirts" | "Shorts" | "Hoodie" | "Jeans";
 export type DressStyleName = "Casual" | "Formal" | "Party" | "Gym";
 
 export type Product = {
