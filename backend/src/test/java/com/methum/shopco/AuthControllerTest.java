@@ -58,10 +58,16 @@ class AuthControllerTest extends AbstractIntegrationTest {
         return "\"" + value + "\"";
     }
 
+    /** Registers and confirms the emailed code, like a real visitor. */
     private MvcResult register(String email) throws Exception {
-        return mvc.perform(post("/api/auth/register")
+        mvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json("name", text("Jamie Rivera"), "email", text(email), "password", text(PASSWORD))))
+                .andExpect(status().isCreated());
+        return mvc.perform(post("/api/auth/verify-email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("email", text(email), "code", text(lastVerificationCode()))))
+                .andExpect(status().isOk())
                 .andReturn();
     }
 
@@ -75,11 +81,28 @@ class AuthControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void registerCreatesUserAndSetsHttpOnlyCookie() throws Exception {
+    void registerEmailsACodeAndVerifyingSetsHttpOnlyCookie() throws Exception {
         mvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json("name", text("Jamie Rivera"), "email", text("Jamie@Example.com"), "password", text(PASSWORD))))
                 .andExpect(status().isCreated())
+                .andExpect(header().doesNotExist("Set-Cookie"));
+        assertThat(lastEmail()).contains("Verify your email", "SHOP", "#000000");
+
+        // Not verified yet: the password alone is not enough.
+        mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("email", text("jamie@example.com"), "password", text(PASSWORD))))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/auth/verify-email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("email", text("jamie@example.com"), "code", text("000000"))))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(post("/api/auth/verify-email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json("email", text("jamie@example.com"), "code", text(lastVerificationCode()))))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("jamie@example.com"))
                 .andExpect(jsonPath("$.provider").value("password"))
                 .andExpect(header().string("Set-Cookie", containsString("HttpOnly")))
@@ -215,6 +238,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.message", not(containsString("nobody"))));
         }
         assertThat(resetTokens.count()).isEqualTo(1);
+        assertThat(lastEmail()).contains("Reset your password", "/reset-password?token=");
     }
 
     @Test

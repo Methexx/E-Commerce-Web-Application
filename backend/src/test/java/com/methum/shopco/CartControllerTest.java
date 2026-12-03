@@ -50,12 +50,17 @@ class CartControllerTest extends AbstractIntegrationTest {
         return mvc.perform(request).andExpect(status().isOk()).andReturn();
     }
 
+    /** Registers, then confirms the emailed code; confirming signs in and brings the guest cart along. */
     private Cookie registerAndGetCookie(Cookie guestCart, String email) throws Exception {
-        var request = post("/api/auth/register")
+        mvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Ada Lovelace\",\"email\":\"" + email + "\",\"password\":\"Strong123\"}"))
+                .andExpect(status().isCreated());
+        var verify = post("/api/auth/verify-email")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Ada Lovelace\",\"email\":\"" + email + "\",\"password\":\"Strong123\"}");
-        if (guestCart != null) request.cookie(guestCart);
-        return mvc.perform(request).andExpect(status().isCreated()).andReturn().getResponse().getCookie("shopco_token");
+                .content("{\"email\":\"" + email + "\",\"code\":\"" + lastVerificationCode() + "\"}");
+        if (guestCart != null) verify.cookie(guestCart);
+        return mvc.perform(verify).andExpect(status().isOk()).andReturn().getResponse().getCookie("shopco_token");
     }
 
     @Test
