@@ -5,6 +5,7 @@ import { integralCF } from "@/app/fonts";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import React, { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 type Status = "idle" | "error" | "subscribed";
 
@@ -16,7 +17,10 @@ const validate = (email: string): string | null => {
 };
 
 const NewsLetterSection = () => {
-  const [email, setEmail] = useState("");
+  const { user } = useAuth();
+  const [typed, setTyped] = useState<string | null>(null);
+  const email = typed ?? user?.email ?? "";
+  const setEmail = setTyped;
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [shake, setShake] = useState(0);
@@ -36,7 +40,7 @@ const NewsLetterSection = () => {
     // Replaced by POST /api/newsletter when the backend is connected.
     setError("");
     setStatus("subscribed");
-    setEmail("");
+    setTyped("");
   };
 
   const subscribed = status === "subscribed";

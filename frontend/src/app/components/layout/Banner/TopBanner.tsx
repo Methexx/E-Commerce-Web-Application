@@ -2,11 +2,12 @@
 
 import { Button } from "@/app/components/ui/button";
 import Image from "next/image";
-import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 import React, { useState } from "react";
 
 const TopBanner = () => {
   const [open, setOpen] = useState(true);
+  const { openAuth } = useAuth();
 
   if (!open) return null;
 
@@ -15,9 +16,13 @@ const TopBanner = () => {
       <div className="relative max-w-frame mx-auto">
         <p className="text-xs sm:text-sm">
           Sign up and get 20% off to your first order.{" "}
-          <Link href="#" className="underline font-medium">
+          <button
+            type="button"
+            onClick={() => openAuth("register")}
+            className="underline font-medium"
+          >
             Sign Up Now
-          </Link>
+          </button>
         </p>
         <Button
           variant="ghost"
