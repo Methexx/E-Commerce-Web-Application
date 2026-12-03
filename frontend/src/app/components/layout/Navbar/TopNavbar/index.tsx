@@ -113,13 +113,17 @@ const TopNavbar = () => {
           </InputGroup>
         </form>
         <div className="flex items-center">
-          <Link href="/shop" className="block md:hidden mr-[14px] p-1">
+          <Link
+            href="/shop"
+            aria-label="Search products"
+            className="tap-target relative block md:hidden mr-[14px] p-1"
+          >
             <Image
               priority
               src="/icons/search-black.svg"
               height={100}
               width={100}
-              alt="search"
+              alt=""
               className="max-w-[22px] max-h-[22px]"
             />
           </Link>

@@ -180,6 +180,7 @@ const RegisterForm = ({ onSuccess }: { onSuccess: (message: string) => void }) =
           <input
             type="checkbox"
             checked={terms}
+            required
             onChange={(e) => setTerms(e.target.checked)}
             aria-invalid={!!errors.terms}
             className="mt-0.5 h-4 w-4 accent-black"
@@ -196,7 +197,7 @@ const RegisterForm = ({ onSuccess }: { onSuccess: (message: string) => void }) =
           {formError}
         </p>
       )}
-      <SubmitButton loading={loading}>
+      <SubmitButton loading={loading} disabled={!terms}>
         {loading ? "Creating account..." : "Create account"}
       </SubmitButton>
     </FormShell>

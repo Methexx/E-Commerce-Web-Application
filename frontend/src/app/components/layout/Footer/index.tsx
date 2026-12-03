@@ -75,7 +75,8 @@ const Footer = () => {
                   <Link
                     href={social.url}
                     key={social.id}
-                    className="bg-white hover:bg-black hover:text-white transition-all mr-3 w-7 h-7 rounded-full border border-black/20 flex items-center justify-center p-1.5"
+                    aria-label={new URL(social.url).hostname.replace("www.", "").split(".")[0]}
+                    className="tap-target relative bg-white hover:bg-black hover:text-white transition-all mr-3 w-8 h-8 rounded-full border border-black/20 flex items-center justify-center p-1.5"
                   >
                     {social.icon}
                   </Link>

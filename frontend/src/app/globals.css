@@ -129,6 +129,23 @@ a.hero-shop-link {
   color: #fff;
 }
 
+/* Small icon buttons keep their look but get an invisible 44px touch area (the element needs a position). */
+.tap-target::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* Slim, quiet scrollbar inside pop-ups (the rounded card clips it). */
+.dialog-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(0 0 0 / 0.18) transparent;
+}
+
 /*
   Desktop: the hero and the brand bar fill the first screen, so the black bar is always visible
   without scrolling. --chrome-h is the top banner (36px, when shown) plus the navbar (99px) and

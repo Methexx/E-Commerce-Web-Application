@@ -30,7 +30,7 @@ const UserMenu = () => {
       <button
         type="button"
         aria-label="Log in or register"
-        className="p-1"
+        className="tap-target relative p-1"
         onClick={() => openAuth("login")}
       >
         <Image
@@ -53,7 +53,7 @@ const UserMenu = () => {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-white text-sm font-medium"
+        className="tap-target relative flex h-8 w-8 items-center justify-center rounded-full bg-black text-white text-sm font-medium"
       >
         {user.name.charAt(0).toUpperCase()}
       </button>
