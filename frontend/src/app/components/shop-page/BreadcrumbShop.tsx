@@ -9,7 +9,7 @@ import {
 } from "@/app/components/ui/breadcrumb";
 import Link from "next/link";
 
-const BreadcrumbShop = () => {
+const BreadcrumbShop = ({ current = "Shop" }: { current?: string }) => {
   return (
     <Breadcrumb className="mb-5 sm:mb-9">
       <BreadcrumbList>
@@ -20,7 +20,7 @@ const BreadcrumbShop = () => {
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>Shop</BreadcrumbPage>
+          <BreadcrumbPage>{current}</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
