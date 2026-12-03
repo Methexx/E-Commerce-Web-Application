@@ -14,6 +14,21 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Run the database (Docker)
+
+Requires Docker Desktop (the engine must be running).
+
+```powershell
+copy .env.example .env      # then replace every change-me value (never commit .env)
+docker compose up -d        # start MySQL 8.4 on localhost:3306
+docker compose ps           # STATUS should say (healthy)
+docker compose --profile tools up -d   # optional: Adminer DB viewer at http://localhost:8081
+docker compose down         # stop, keeps the data
+docker compose down -v      # stop and DELETE all data
+```
+
+Connect with MySQL Workbench: host `127.0.0.1`, port `3306`, user and password from `.env`, schema `shopco`.
+
 ## Run the backend
 
 Install JDK 21 and ensure `java -version` works in your terminal. From the project root:
@@ -23,7 +38,7 @@ cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Open http://localhost:8080/api/status to check the backend.
+Open http://localhost:8080/api/status to check the backend (`"database":"up"` means MySQL is connected).
 
 ## Current status
 
@@ -33,5 +48,5 @@ Open http://localhost:8080/api/status to check the backend.
 - Newsletter submissions and reviews are demonstrations and are not saved to a server.
 - Product images are temporary mappings. Satoshi and Integral CF font files have not yet been added; system fallback fonts are used.
 - Spring Boot and the Maven wrapper are initialized with a basic status endpoint.
-- Sign in / register / forgot password and Google, Facebook and Apple buttons open from the profile icon. This is a frontend demo: accounts are stored only in the browser, and the social sign-in is simulated. `frontend/src/services/auth.ts` is the single file to replace with `/api/auth/*` calls when the backend is connected.
+- Sign in, register, forgot password and Google sign-in open from the profile icon. The Spring Boot API (`/api/auth/*`) is built and tested; the frontend still uses the browser-only demo in `frontend/src/services/auth.ts` until it is switched to the API.
 - No database configuration or credentials have been added.
