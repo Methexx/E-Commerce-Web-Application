@@ -10,6 +10,8 @@ import com.methum.shopco.entity.User;
 import com.methum.shopco.exception.ApiException;
 import com.methum.shopco.repository.UserRepository;
 import java.time.Duration;
+import java.time.Instant;
+import java.security.SecureRandom;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,9 +32,11 @@ public class AuthService {
     private final JwtService jwtService;
     private final GoogleTokenVerifier googleVerifier;
     private final LoginAttemptService loginAttempts;
+    private final AuthMailService mail;
+    private final SecureRandom random = new SecureRandom();
 
     @Transactional
-    public AuthResult register(RegisterRequest request) {
+    public void register(RegisterRequest request) {
         String email = normalize(request.getEmail());
         if (users.existsByEmail(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "An account with this email already exists.", "email");
@@ -43,8 +47,9 @@ public class AuthService {
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .provider(AuthProvider.LOCAL)
                 .role(Role.USER)
+                .emailVerified(false)
                 .build());
-        return result(user, true);
+        sendCode(user);
     }
 
     @Transactional(readOnly = true)
@@ -62,6 +67,9 @@ public class AuthService {
         if (!valid) {
             loginAttempts.recordFailure(key);
             throw new ApiException(HttpStatus.UNAUTHORIZED, BAD_CREDENTIALS);
+        }
+        if (Boolean.FALSE.equals(user.getEmailVerified())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Please verify your email before logging in.");
         }
         loginAttempts.reset(key);
         return result(user, request.isRemember());
@@ -85,9 +93,54 @@ public class AuthService {
                     .build();
         } else if (user.getGoogleSub() == null) {
             // Same verified email already registered with a password: link the Google account.
+            if (Boolean.FALSE.equals(user.getEmailVerified())) {
+                // Do not preserve a password set by someone who did not control this address.
+                user.setPasswordHash(null);
+            }
             user.setGoogleSub(identity.subject());
         }
+        user.setEmailVerified(true);
+        user.setVerificationCodeHash(null);
         return result(users.save(user), true);
+    }
+
+    @Transactional(noRollbackFor = ApiException.class)
+    public AuthResult verifyEmail(String rawEmail, String code) {
+        User user = users.findByEmail(normalize(rawEmail)).orElseThrow(() ->
+                new ApiException(HttpStatus.BAD_REQUEST, "Invalid or expired verification code."));
+        if (!Boolean.FALSE.equals(user.getEmailVerified()) || user.getVerificationCodeHash() == null
+                || user.getVerificationExpiresAt() == null || !user.getVerificationExpiresAt().isAfter(Instant.now())
+                || user.getVerificationAttempts() >= 5) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid or expired verification code. Request a new code.");
+        }
+        if (!passwordEncoder.matches(code, user.getVerificationCodeHash())) {
+            user.setVerificationAttempts(user.getVerificationAttempts() + 1);
+            users.save(user);
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid or expired verification code.");
+        }
+        user.setEmailVerified(true);
+        user.setVerificationCodeHash(null);
+        user.setVerificationExpiresAt(null);
+        users.save(user);
+        return result(user, true);
+    }
+
+    @Transactional
+    public void resendCode(String email) {
+        users.findByEmail(normalize(email)).ifPresent(user -> {
+            if (Boolean.FALSE.equals(user.getEmailVerified()) && (user.getVerificationSentAt() == null
+                    || user.getVerificationSentAt().plusSeconds(60).isBefore(Instant.now()))) sendCode(user);
+        });
+    }
+
+    private void sendCode(User user) {
+        String code = String.format(java.util.Locale.ROOT, "%06d", random.nextInt(1_000_000));
+        user.setVerificationCodeHash(passwordEncoder.encode(code));
+        user.setVerificationExpiresAt(Instant.now().plusSeconds(600));
+        user.setVerificationSentAt(Instant.now());
+        user.setVerificationAttempts(0);
+        users.save(user);
+        mail.sendVerificationCode(user.getEmail(), code);
     }
 
     @Transactional(readOnly = true)

@@ -10,6 +10,7 @@ import com.methum.shopco.dto.auth.RegisterRequest;
 import com.methum.shopco.dto.auth.ResetPasswordRequest;
 import com.methum.shopco.dto.auth.UpdateProfileRequest;
 import com.methum.shopco.dto.auth.UserResponse;
+import com.methum.shopco.dto.auth.VerifyEmailRequest;
 import com.methum.shopco.service.AuthService;
 import com.methum.shopco.service.AuthService.AuthResult;
 import com.methum.shopco.service.CartService;
@@ -44,10 +45,21 @@ public class AuthController {
     private final CartController cartController;
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(
-            @Valid @RequestBody RegisterRequest request,
+    public ResponseEntity<MessageResponse> register(@Valid @RequestBody RegisterRequest request) {
+        authService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new MessageResponse("Check your email for a verification code."));
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<UserResponse> verifyEmail(@Valid @RequestBody VerifyEmailRequest request,
             @CookieValue(name = CartController.CART_COOKIE, required = false) String guestCart) {
-        return signedIn(HttpStatus.CREATED, authService.register(request), guestCart);
+        return signedIn(HttpStatus.OK, authService.verifyEmail(request.getEmail(), request.getCode()), guestCart);
+    }
+
+    @PostMapping("/resend-verification")
+    public MessageResponse resendVerification(@Valid @RequestBody ForgotPasswordRequest request) {
+        authService.resendCode(request.getEmail());
+        return new MessageResponse("If verification is pending, a code will be sent.");
     }
 
     @PostMapping("/login")

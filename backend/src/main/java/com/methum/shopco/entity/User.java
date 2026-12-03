@@ -46,6 +46,15 @@ public class User {
     @Column(unique = true, length = 64)
     private String googleSub;
 
+    // Null represents an account created before email verification was introduced.
+    private Boolean emailVerified;
+
+    @Column(length = 100)
+    private String verificationCodeHash;
+    private Instant verificationExpiresAt;
+    private int verificationAttempts;
+    private Instant verificationSentAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Role role;
