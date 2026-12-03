@@ -1,9 +1,9 @@
-import { allProducts } from "@/data/products";
+import { catalog } from "@/data/products";
 import { getColors, getSizes } from "@/data/variants";
 import { Product } from "@/app/types/product.types";
 
 export const PAGE_SIZE = 9;
-export const PRICE_MIN = 0;
+export const PRICE_MIN = 50;
 export const PRICE_MAX = 300;
 
 export const sortOptions = [
@@ -93,7 +93,7 @@ const sorters: Record<SortValue, (a: Product, b: Product) => number> = {
 /** Mock of GET /api/products until the backend is connected. */
 export function queryProducts(query: ShopQuery): ProductPage {
   const search = query.search.toLowerCase();
-  const matches = allProducts
+  const matches = catalog
     .filter(
       (p) =>
         (!search || p.title.toLowerCase().includes(search)) &&
