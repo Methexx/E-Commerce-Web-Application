@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
 import { IoMdCheckmark } from "react-icons/io";
 import { MdKeyboardArrowRight } from "react-icons/md";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { PRICE_MAX, PRICE_MIN, ShopQuery, buildShopHref } from "@/lib/shopQuery";
 import { colorPalette, sizeOptions } from "@/data/variants";
 
-const categories = ["T-shirts", "Shirts", "Shorts", "Jeans"];
+const categories = ["T-shirts", "Shorts", "Shirts", "Hoodie", "Jeans"];
 const styles = ["Casual", "Formal", "Party", "Gym"];
 
 const toggle = (list: string[], value: string) =>
@@ -77,94 +77,87 @@ const OptionList = ({
 
 type FiltersProps = {
   query: ShopQuery;
+  /** Called after "Apply Filter" so the mobile drawer can close. */
   onApplied?: () => void;
 };
 
+/**
+ * The URL is the single source of truth: every change navigates straight away,
+ * so the product list updates live without pressing "Apply Filter".
+ */
 const Filters = ({ query, onApplied }: FiltersProps) => {
   const router = useRouter();
-  const [category, setCategory] = useState(query.category);
-  const [style, setStyle] = useState(query.style);
-  const [colors, setColors] = useState(query.colors);
-  const [sizes, setSizes] = useState(query.sizes);
-  const [price, setPrice] = useState<[number, number]>([query.minPrice, query.maxPrice]);
 
-  const apply = () => {
-    router.push(
-      buildShopHref({
-        ...query,
-        category,
-        style,
-        colors,
-        sizes,
-        minPrice: price[0],
-        maxPrice: price[1],
-        page: 1,
-      }),
-    );
-    onApplied?.();
-  };
+  const update = (change: Partial<ShopQuery>) =>
+    router.push(buildShopHref({ ...query, ...change, page: 1 }), { scroll: false });
 
   const clear = () => {
-    setCategory("");
-    setStyle("");
-    setColors([]);
-    setSizes([]);
-    setPrice([PRICE_MIN, PRICE_MAX]);
-    router.push(buildShopHref({ search: query.search, sort: query.sort }));
+    router.push(buildShopHref({ search: query.search, sort: query.sort }), { scroll: false });
     onApplied?.();
   };
 
   return (
     <>
       <hr className="border-t-black/10" />
-      <OptionList options={categories} value={category} onChange={setCategory} />
+      <OptionList
+        options={categories}
+        value={query.category}
+        onChange={(category) => update({ category })}
+      />
       <hr className="border-t-black/10" />
       <Section id="filter-price" title="Price" overflow>
         <Slider
-          defaultValue={price}
+          key={`${query.minPrice}-${query.maxPrice}`}
+          defaultValue={[query.minPrice, query.maxPrice]}
           min={PRICE_MIN}
           max={PRICE_MAX}
           step={1}
           label="$"
-          onValueChange={(next) => setPrice([next[0], next[1]])}
+          onValueCommit={(next) => update({ minPrice: next[0], maxPrice: next[1] })}
         />
         <div className="mb-3" />
       </Section>
       <hr className="border-t-black/10" />
       <Section id="filter-colors" title="Colors">
-        <div className="flex space-2.5 flex-wrap md:grid grid-cols-5 gap-2.5">
-          {colorPalette.map((color) => (
-            <button
-              key={color.name}
-              type="button"
-              aria-label={color.name}
-              aria-pressed={colors.includes(color.name)}
-              style={{ backgroundColor: color.hex }}
-              className="rounded-full w-9 sm:w-10 h-9 sm:h-10 flex items-center justify-center border border-black/20"
-              onClick={() => setColors(toggle(colors, color.name))}
-            >
-              {colors.includes(color.name) && (
-                <IoMdCheckmark
-                  className={cn("text-base", color.name === "White" ? "text-black" : "text-white")}
-                />
-              )}
-            </button>
-          ))}
+        <div className="grid grid-cols-5 gap-2.5">
+          {colorPalette.map((color) => {
+            const selected = query.colors.includes(color.name);
+            return (
+              <button
+                key={color.name}
+                type="button"
+                aria-label={color.name}
+                aria-pressed={selected}
+                style={{ backgroundColor: color.hex }}
+                className="rounded-full w-9 sm:w-[37px] h-9 sm:h-[37px] flex items-center justify-center border border-black/20"
+                onClick={() => update({ colors: toggle(query.colors, color.name) })}
+              >
+                {selected && (
+                  <IoMdCheckmark
+                    className={cn(
+                      "text-base",
+                      color.name === "White" ? "text-black" : "text-white",
+                    )}
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
       </Section>
       <hr className="border-t-black/10" />
       <Section id="filter-size" title="Size">
-        <div className="flex items-center flex-wrap">
+        <div className="flex items-center flex-wrap gap-1.5">
           {sizeOptions.map((size) => (
             <button
               key={size}
               type="button"
-              aria-pressed={sizes.includes(size)}
+              aria-pressed={query.sizes.includes(size)}
               className={cn(
-                "bg-surface-light m-1 flex items-center justify-center px-5 py-2.5 text-sm rounded-full max-h-[39px]",
-                sizes.includes(size) ? "bg-black font-medium text-white" : "text-black/60",
+                "bg-surface-light flex items-center justify-center px-5 py-2.5 text-sm rounded-full max-h-[39px]",
+                query.sizes.includes(size) ? "bg-black font-medium text-white" : "text-black/60",
               )}
-              onClick={() => setSizes(toggle(sizes, size))}
+              onClick={() => update({ sizes: toggle(query.sizes, size) })}
             >
               {size}
             </button>
@@ -173,12 +166,12 @@ const Filters = ({ query, onApplied }: FiltersProps) => {
       </Section>
       <hr className="border-t-black/10" />
       <Section id="filter-style" title="Dress Style">
-        <OptionList options={styles} value={style} onChange={setStyle} />
+        <OptionList options={styles} value={query.style} onChange={(style) => update({ style })} />
       </Section>
       <Button
         type="button"
         className="bg-black w-full rounded-full text-sm font-medium py-4 h-12"
-        onClick={apply}
+        onClick={() => onApplied?.()}
       >
         Apply Filter
       </Button>
