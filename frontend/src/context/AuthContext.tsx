@@ -2,28 +2,27 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import * as authService from "@/services/auth";
-import type { AuthProvider as ProviderName, User } from "@/services/auth";
+import type { User } from "@/services/auth";
 
 export type AuthView = "login" | "register" | "forgot" | "profile";
 
 type AuthContextValue = {
   user: User | null;
+  /** False until the first /auth/me answer arrives, so the UI does not flash "signed out". */
   ready: boolean;
   open: boolean;
   view: AuthView;
   setView: (view: AuthView) => void;
   openAuth: (view?: AuthView) => void;
   closeAuth: () => void;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, remember: boolean) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
-  socialLogin: (
-    provider: Exclude<ProviderName, "password">,
-    name: string,
-    email: string,
-  ) => Promise<void>;
+  googleLogin: (credential: string) => Promise<void>;
   forgotPassword: (email: string) => Promise<void>;
+  resetPassword: (token: string, password: string) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   updateName: (name: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -35,16 +34,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [view, setView] = useState<AuthView>("login");
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setUser(authService.getSession());
+    let cancelled = false;
+    authService.getCurrentUser().then((current) => {
+      if (cancelled) return;
+      setUser(current);
       setReady(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  const signIn = useCallback((next: User) => {
-    setUser(next);
-    authService.saveSession(next);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const openAuth = useCallback((nextView: AuthView = "login") => {
@@ -61,21 +59,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setView,
       openAuth,
       closeAuth: () => setOpen(false),
-      login: async (email, password) => signIn(await authService.login({ email, password })),
+      login: async (email, password, remember) =>
+        setUser(await authService.login({ email, password, remember })),
       register: async (name, email, password) =>
-        signIn(await authService.register({ name, email, password })),
-      socialLogin: async (provider, name, email) =>
-        signIn(await authService.socialLogin({ provider, name, email })),
-      forgotPassword: authService.forgotPassword,
-      updateName: async (name) => {
-        if (user) signIn(await authService.updateName(user.email, name));
+        setUser(await authService.register({ name, email, password })),
+      googleLogin: async (credential) => setUser(await authService.googleLogin(credential)),
+      forgotPassword: async (email) => {
+        await authService.forgotPassword(email);
       },
-      logout: () => {
-        setUser(null);
-        authService.saveSession(null);
+      resetPassword: async (token, password) => {
+        await authService.resetPassword(token, password);
+      },
+      changePassword: async (currentPassword, newPassword) => {
+        await authService.changePassword(currentPassword, newPassword);
+        // A Google-only account now has a password too.
+        setUser((current) => (current ? { ...current, provider: "password" } : current));
+      },
+      updateName: async (name) => setUser(await authService.updateName(name)),
+      logout: async () => {
+        try {
+          await authService.logout();
+        } finally {
+          setUser(null);
+        }
       },
     }),
-    [user, ready, open, view, openAuth, signIn],
+    [user, ready, open, view, openAuth],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
